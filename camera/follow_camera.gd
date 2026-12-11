@@ -1,0 +1,21 @@
+extends Camera2D
+
+@export var world_bounds: Rect2i = Rect2i(0, 0, 1920, 1200)
+
+
+func _ready() -> void:
+	limit_left = world_bounds.position.x
+	limit_top = world_bounds.position.y
+	limit_right = world_bounds.end.x
+	limit_bottom = world_bounds.end.y
+	get_viewport().size_changed.connect(_fit_world)
+	_fit_world()
+	reset_smoothing()
+
+
+func _fit_world() -> void:
+	var visible_size: Vector2 = get_viewport_rect().size
+	var minimum_zoom: float = maxf(
+		visible_size.x / world_bounds.size.x, visible_size.y / world_bounds.size.y
+	)
+	zoom = Vector2.ONE * maxf(1.0, minimum_zoom)
