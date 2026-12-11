@@ -1,9 +1,7 @@
 class_name SiderionMainMenu
 extends Control
 
-const LOADING: PackedScene = preload("res://ui/loading/LoadingScreen.tscn")
-const EXPEDITION: String = "res://earth/space_center.tscn"
-const HEADQUARTERS: String = "res://earth/areas/headquarters.tscn"
+const GAMEPLAY: PackedScene = preload("res://world/empty_gameplay.tscn")
 const SELECT: AudioStream = preload("res://art/menu/select.wav")
 const CONFIRM: AudioStream = preload("res://art/menu/confirm.wav")
 const BACK: AudioStream = preload("res://art/menu/back.wav")
@@ -169,8 +167,7 @@ func _activate_option(index: int) -> void:
 		0: # Não existe um salvamento válido nesta etapa do projeto.
 			_hint.show()
 		1:
-			_open_panel(&"journey", "Nova jornada",
-				"Seu treinamento começa na recepção do Centro Espacial Terrestre.", "Iniciar jornada")
+			_open_gameplay()
 		2:
 			_open_panel(&"settings", "Configurações",
 				"As alterações são salvas neste dispositivo.")
@@ -254,11 +251,9 @@ func _accept_panel() -> void:
 	match _panel_name:
 		&"exit":
 			_quit_game()
-		&"journey":
-			_launch_journey()
 
 
-func _launch_journey() -> void:
+func _open_gameplay() -> void:
 	_launching = true
 	_play(CONFIRM)
 	var fade: Tween = create_tween().set_parallel(true)
@@ -266,11 +261,7 @@ func _launch_journey() -> void:
 	fade.tween_property(self, "modulate:a", 0.0, 0.30)
 	await fade.finished
 	_music.stop()
-	var loader: SiderionLoadingScreen = LOADING.instantiate() as SiderionLoadingScreen
-	loader.auto_start = false
-	get_tree().root.add_child(loader)
-	loader.begin(EXPEDITION, PackedStringArray([HEADQUARTERS]))
-
+	get_tree().change_scene_to_packed(GAMEPLAY)
 
 func _volume_changed(amount: float) -> void:
 	_preferences.update_volume(amount)

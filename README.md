@@ -1,11 +1,11 @@
 # SIDÉRION — Etapa 02
 
-O Centro Espacial Terrestre é o primeiro ambiente da campanha. A abertura leva ao menu principal. O projeto usa Godot 4.7, GDScript tipado, renderizador Compatibility e arte 2D em três quartos. O alvo Android é horizontal e funciona offline.
+A abertura leva ao menu principal. **Jogar** abre uma tela cinza vazia que mantém a configuração de câmera do Centro Espacial. O projeto usa Godot 4.7, GDScript tipado, renderizador Compatibility e arte 2D em três quartos. O alvo Android é horizontal e funciona offline.
 
-## Jogar e explorar
+## Executar
 
-1. Abra `project.godot` no Godot 4.7 (verificado com 4.7.2) e pressione **F5**. No menu, escolha **Jogar → Iniciar jornada** para chegar à **recepção principal**.
-2. Use **WASD** ou **setas**. No Android, use o joystick inferior esquerdo. No computador, o joystick também responde ao mouse.
+1. Abra `project.godot` no Godot 4.7 (verificado com 4.7.2) e pressione **F5**. No menu, escolha **Jogar** para abrir a tela cinza.
+2. Para revisar o cenário anterior separadamente, abra `earth/space_center.tscn` e pressione **F6**. Use **WASD** ou **setas** nessa cena. No Android, use o joystick inferior esquerdo. No computador, o joystick também responde ao mouse.
 3. Contorne o balcão e siga para o corredor central, que conecta o controle de missões, o laboratório, o centro de treinamento, os alojamentos e o refeitório.
 4. Siga as marcas no chão para atravessar a porta sul da recepção. No campus, siga as vias para o estacionamento, o jardim, o portão de segurança, o hangar e a plataforma de lançamento. As entradas dos edifícios funcionam ao caminhar sobre o limiar.
 
@@ -13,7 +13,7 @@ A arena da etapa anterior continua disponível em `world/training_ground.tscn`. 
 
 ## Abertura cinematográfica
 
-A cena `ui/loading/LoadingScreen.tscn` carrega o menu principal em segundo plano. Ao escolher **Iniciar jornada**, a mesma tela carrega o Centro Espacial e os recursos da recepção. A barra orbital percorre de 0% a 100% em cerca de oito segundos. Ela nunca avança além do progresso informado pelo Godot. A tela termina com o fade quando a órbita e o carregamento estiverem concluídos.
+A cena `ui/loading/LoadingScreen.tscn` carrega o menu principal em segundo plano. A barra orbital percorre de 0% a 100% em cerca de oito segundos. Ela nunca avança além do progresso informado pelo Godot. A tela termina com o fade quando a órbita e o carregamento estiverem concluídos.
 
 Para reutilizar a tela, configure **Target Scene** e **Context Resources** no Inspetor ou instancie a cena com **Auto Start** desativado e chame `begin(caminho_da_cena, recursos_de_contexto)` depois de adicioná-la à árvore. Use apenas as dependências necessárias para a área de chegada. Em caso de falha, a tela permanece aberta e permite tentar novamente.
 
@@ -29,7 +29,7 @@ A arte orbital e o sprite da nave são imagens 2D feitas para o projeto. A trilh
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.0) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.1) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

@@ -100,27 +100,26 @@ func _run() -> void:
 	_key(KEY_DOWN)
 	await create_timer(0.36).timeout
 	_tap(center)
-	await create_timer(0.38).timeout
-	if not _check(sheet.visible and menu.get_node("SafeArea/Sheet/Content/Title").text == "Nova jornada",
-		"JOGAR abre a interface de nova jornada"):
+	if not _check(await _wait_for_scene(&"EmptyGameplay"), "JOGAR abre diretamente o fundo cinza"):
 		return
-	_tap(accept.get_global_rect().get_center())
-	if not _check(await _wait_for_scene(&"SpaceCenter"), "jornada passa pelo carregamento e abre o Centro Espacial"):
+	await process_frame
+	var camera: StageFollowCamera = current_scene.get_node("Camera") as StageFollowCamera
+	var background: ColorRect = current_scene.get_node("Backdrop/Background") as ColorRect
+	if not _check(not is_instance_valid(menu) and current_scene.get_child_count() == 2
+		and background.color == Color(0.30, 0.30, 0.30) and camera.is_current()
+		and camera.zoom.is_equal_approx(Vector2(1.25, 1.25)) and camera.position_smoothing_enabled
+		and camera.position_smoothing_speed == 7.0 and camera.world_bounds == Rect2i(0, 0, 1920, 1152),
+		"fundo vazio com zoom, suavização e limites da câmera anterior"):
 		return
-	await create_timer(0.76).timeout
-	var player: StagePlayer = current_scene.get_node("Area").get_child(0).get_node("Depth/Player")
-	if not _check(not is_instance_valid(menu) and player.position.is_equal_approx(Vector2(960, 917)),
-		"menu liberado e personagem na recepção"):
-		return
-	print("Menu: abertura, gestos, teclado, roda, configurações persistidas, créditos, confirmação e jornada passaram.")
+	print("Menu: abertura, gestos, preferências, submenus e transição direta ao fundo cinza passaram.")
 	quit(0)
 
 
 func _wait_for_scene(expected: StringName) -> bool:
 	var deadline: int = Time.get_ticks_msec() + 15000
-	while current_scene.name != expected and Time.get_ticks_msec() < deadline:
+	while (current_scene == null or current_scene.name != expected) and Time.get_ticks_msec() < deadline:
 		await process_frame
-	return current_scene.name == expected
+	return current_scene != null and current_scene.name == expected
 
 
 func _key(code: Key) -> void:
