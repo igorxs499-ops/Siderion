@@ -23,8 +23,7 @@ shader_parameter/orbit_time = 0.0
 
 [node name="LoadingScreen" type="Node"]
 script = ExtResource("1")
-target_scene = "res://earth/space_center.tscn"
-context_resources = PackedStringArray("res://earth/areas/headquarters.tscn")
+target_scene = "res://ui/menu/MainMenu.tscn"
 
 [node name="Canvas" type="CanvasLayer" parent="."]
 layer = 100

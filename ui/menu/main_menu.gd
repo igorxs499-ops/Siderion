@@ -1,0 +1,312 @@
+class_name SiderionMainMenu
+extends Control
+
+const LOADING: PackedScene = preload("res://ui/loading/LoadingScreen.tscn")
+const EXPEDITION: String = "res://earth/space_center.tscn"
+const HEADQUARTERS: String = "res://earth/areas/headquarters.tscn"
+const SELECT: AudioStream = preload("res://art/menu/select.wav")
+const CONFIRM: AudioStream = preload("res://art/menu/confirm.wav")
+const BACK: AudioStream = preload("res://art/menu/back.wav")
+const PANEL: AudioStream = preload("res://art/menu/panel.wav")
+
+var _time: float = 0.0
+var _parallax: float = 0.0
+var _panel_name: StringName
+var _panel_tween: Tween
+var _launching: bool = false
+var _saved_back_behavior: bool = true
+var _last_select_ms: int = -1000
+var _modal_pointer: int = -1
+
+@onready var _preferences: SiderionSettings = get_node("/root/SiderionPreferences")
+@onready var _background: TextureRect = $Sky
+@onready var _material: ShaderMaterial = _background.material as ShaderMaterial
+@onready var _courier: TextureRect = $Courier
+@onready var _safe: Control = $SafeArea
+@onready var _brand: Control = $SafeArea/Brand
+@onready var _car: SiderionCarousel = $SafeArea/Carousel
+@onready var _hint: Label = $SafeArea/Availability
+@onready var _version: Label = $SafeArea/Version
+@onready var _modal: Control = $Modal
+@onready var _sheet: PanelContainer = $SafeArea/Sheet
+@onready var _title: Label = $SafeArea/Sheet/Content/Title
+@onready var _copy: Label = $SafeArea/Sheet/Content/Copy
+@onready var _settings: GridContainer = $SafeArea/Sheet/Content/Settings
+@onready var _volume: HSlider = $SafeArea/Sheet/Content/Settings/Volume
+@onready var _quality: Button = $SafeArea/Sheet/Content/Settings/Quality
+@onready var _fps: Button = $SafeArea/Sheet/Content/Settings/Fps
+@onready var _accept: Button = $SafeArea/Sheet/Content/Actions/Accept
+@onready var _back: Button = $SafeArea/Sheet/Content/Actions/Back
+@onready var _music: AudioStreamPlayer = $Music
+@onready var _sound: AudioStreamPlayer = $Sound
+
+
+func _ready() -> void:
+	_saved_back_behavior = get_tree().quit_on_go_back
+	get_tree().quit_on_go_back = false
+	_car.selection_changed.connect(_selection_changed)
+	_car.activated.connect(_activate_option)
+	_accept.pressed.connect(_accept_panel)
+	_back.pressed.connect(_close_panel)
+	_volume.value_changed.connect(_volume_changed)
+	_quality.pressed.connect(_cycle_quality)
+	_fps.pressed.connect(_cycle_fps)
+	_version.text = "v" + str(ProjectSettings.get_setting("application/config/version"))
+	resized.connect(_apply_safe_area)
+	_sheet.minimum_size_changed.connect(_fit_sheet)
+	_apply_safe_area()
+	var score: AudioStreamOggVorbis = _music.stream as AudioStreamOggVorbis
+	score.loop = true
+	_music.play()
+	create_tween().tween_property(_music, "volume_db", -9.0, 0.9).from(-42.0)
+
+
+func _exit_tree() -> void:
+	_music.stop()
+	_sound.stop()
+	get_tree().quit_on_go_back = _saved_back_behavior
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_parallax = lerpf(_parallax, (_car.offset - 1.0) / 3.0, 1.0 - exp(-delta * 2.4))
+	_material.set_shader_parameter("orbit_time", _time)
+	_material.set_shader_parameter("steering", Vector2(0.40, 1.0) * _parallax)
+	_courier.position = Vector2(size.x * (0.79 - 0.021 * sin(_time * 0.094)),
+		size.y * (0.51 + 0.018 * sin(_time * 0.077) - _parallax * 0.016))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and not _launching:
+		_go_back()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_cancel_touch()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not _launching and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+		_go_back()
+		get_viewport().set_input_as_handled()
+
+
+func _input(event: InputEvent) -> void:
+	# A configuração global de toque do jogo permanece intacta. Só o painel nativo recebe mouse sintético.
+	if _panel_name.is_empty() or _launching:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed and _modal_pointer == -1:
+			_modal_pointer = event.index
+		if event.index != _modal_pointer:
+			return
+		var button: InputEventMouseButton = InputEventMouseButton.new()
+		button.position = event.position
+		button.global_position = event.position
+		button.button_index = MOUSE_BUTTON_LEFT
+		button.button_mask = MOUSE_BUTTON_MASK_LEFT if event.pressed else 0
+		button.pressed = event.pressed
+		button.canceled = event.canceled
+		if not event.pressed:
+			_modal_pointer = -1
+		_deliver_touch.call_deferred(button)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag and event.index == _modal_pointer:
+		var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+		motion.position = event.position
+		motion.global_position = event.position
+		motion.relative = event.relative
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		_deliver_touch.call_deferred(motion)
+		get_viewport().set_input_as_handled()
+
+
+func _deliver_touch(event: InputEventMouse) -> void:
+	if is_inside_tree():
+		get_viewport().push_input(event, true)
+
+
+func _cancel_touch() -> void:
+	if _modal_pointer >= 0:
+		_modal_pointer = -1
+		var release: InputEventMouseButton = InputEventMouseButton.new()
+		release.position = Vector2(-20, -20)
+		release.global_position = release.position
+		release.button_index = MOUSE_BUTTON_LEFT
+		release.canceled = true
+		_deliver_touch.call_deferred(release)
+
+
+func _apply_safe_area() -> void:
+	var inset: Vector4 = Vector4.ZERO
+	if OS.has_feature("android"):
+		var native_size: Vector2 = Vector2(DisplayServer.window_get_size())
+		var safe: Rect2i = DisplayServer.get_display_safe_area()
+		if native_size.x > 0.0 and native_size.y > 0.0 and safe.has_area():
+			var factor: Vector2 = size / native_size
+			inset = Vector4(
+				maxf(float(safe.position.x), 0.0) * factor.x,
+				maxf(float(safe.position.y), 0.0) * factor.y,
+				maxf(native_size.x - float(safe.end.x), 0.0) * factor.x,
+				maxf(native_size.y - float(safe.end.y), 0.0) * factor.y
+			)
+	_safe.offset_left = inset.x
+	_safe.offset_top = inset.y
+	_safe.offset_right = -inset.z
+	_safe.offset_bottom = -inset.w
+
+
+func _selection_changed(index: int) -> void:
+	_hint.visible = index == 0 and _panel_name.is_empty()
+	var now: int = Time.get_ticks_msec()
+	if now - _last_select_ms > 115:
+		_play(SELECT)
+		_last_select_ms = now
+
+
+func _activate_option(index: int) -> void:
+	if _launching or not _panel_name.is_empty():
+		return
+	match index:
+		0: # Não existe um salvamento válido nesta etapa do projeto.
+			_hint.show()
+		1:
+			_open_panel(&"journey", "Nova jornada",
+				"Seu treinamento começa na recepção do Centro Espacial Terrestre.", "Iniciar jornada")
+		2:
+			_open_panel(&"settings", "Configurações",
+				"As alterações são salvas neste dispositivo.")
+		3:
+			_open_panel(&"credits", "Créditos",
+				"SIDÉRION\nDesenvolvimento e produção visual: projeto SIDÉRION e Codex.\nArte orbital e trilha ambiente produzidas para o jogo.\nMotor: Godot 4.7. Tipografia: Liberation Serif.")
+		4:
+			_go_back()
+
+
+func _go_back() -> void:
+	if not _panel_name.is_empty():
+		_close_panel()
+	elif not _launching:
+		_open_panel(&"exit", "Sair de SIDÉRION", "Deseja encerrar o jogo?", "Sair")
+
+
+func _open_panel(id: StringName, heading: String, body: String, action: String = "") -> void:
+	if _panel_tween != null:
+		_panel_tween.kill()
+	_panel_name = id
+	_car.active = false
+	_hint.hide()
+	_title.text = heading
+	_copy.text = body
+	_settings.visible = id == &"settings"
+	_accept.visible = not action.is_empty()
+	_accept.text = action
+	_back.text = "Cancelar" if id == &"exit" else "Voltar"
+	if _settings.visible:
+		_volume.set_value_no_signal(_preferences.volume)
+		_update_settings_text()
+	_sheet.show()
+	_fit_sheet.call_deferred()
+	_modal.show()
+	_modal.modulate.a = 0.0
+	_sheet.modulate.a = 0.0
+	_panel_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
+	_panel_tween.tween_property(_modal, "modulate:a", 1.0, 0.25)
+	_panel_tween.tween_property(_sheet, "modulate:a", 1.0, 0.28)
+	_panel_tween.tween_property(_car, "modulate:a", 0.10, 0.19)
+	_panel_tween.tween_property(_brand, "modulate:a", 0.50, 0.19)
+	_back.grab_focus()
+	_play(PANEL)
+
+
+func _fit_sheet() -> void:
+	_sheet.size.y = _sheet.get_combined_minimum_size().y
+
+
+func _close_panel() -> void:
+	if _panel_name.is_empty() or _launching:
+		return
+	if _panel_name == &"settings" and _preferences.save() != OK:
+		_copy.text = "As configurações estão aplicadas, mas não puderam ser salvas."
+		return
+	_cancel_touch()
+	_panel_name = &""
+	get_viewport().gui_release_focus()
+	_play(BACK)
+	if _panel_tween != null:
+		_panel_tween.kill()
+	_panel_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
+	_panel_tween.tween_property(_modal, "modulate:a", 0.0, 0.19)
+	_panel_tween.tween_property(_sheet, "modulate:a", 0.0, 0.19)
+	_panel_tween.tween_property(_car, "modulate:a", 1.0, 0.25)
+	_panel_tween.tween_property(_brand, "modulate:a", 1.0, 0.25)
+	_panel_tween.chain().tween_callback(_restore_carousel)
+
+
+func _restore_carousel() -> void:
+	_modal.hide()
+	_sheet.hide()
+	_car.active = true
+	_hint.visible = _car.selected == 0
+
+
+func _accept_panel() -> void:
+	if _launching:
+		return
+	match _panel_name:
+		&"exit":
+			_quit_game()
+		&"journey":
+			_launch_journey()
+
+
+func _launch_journey() -> void:
+	_launching = true
+	_play(CONFIRM)
+	var fade: Tween = create_tween().set_parallel(true)
+	fade.tween_property(_music, "volume_db", -42.0, 0.30)
+	fade.tween_property(self, "modulate:a", 0.0, 0.30)
+	await fade.finished
+	_music.stop()
+	var loader: SiderionLoadingScreen = LOADING.instantiate() as SiderionLoadingScreen
+	loader.auto_start = false
+	get_tree().root.add_child(loader)
+	loader.begin(EXPEDITION, PackedStringArray([HEADQUARTERS]))
+
+
+func _volume_changed(amount: float) -> void:
+	_preferences.update_volume(amount)
+
+
+func _cycle_quality() -> void:
+	_preferences.update_quality(0 if _preferences.economical else 1)
+	_update_settings_text()
+	_play(SELECT)
+
+
+func _cycle_fps() -> void:
+	_preferences.update_fps((_preferences.fps_index + 1) % 3)
+	_update_settings_text()
+	_play(SELECT)
+
+
+func _update_settings_text() -> void:
+	_quality.text = "Econômica   ›" if _preferences.economical else "Nativa   ›"
+	var cap: int = _preferences.FPS_VALUES[_preferences.fps_index]
+	_fps.text = "%d FPS   ›" % cap if cap > 0 else "Sem limite   ›"
+
+
+func _quit_game() -> void:
+	_launching = true
+	_play(CONFIRM)
+	var fade: Tween = create_tween().set_parallel(true)
+	fade.tween_property(_music, "volume_db", -45.0, 0.20)
+	fade.tween_property(self, "modulate:a", 0.0, 0.20)
+	await fade.finished
+	_music.stop()
+	_sound.stop()
+	await get_tree().process_frame
+	get_tree().quit()
+
+
+func _play(stream: AudioStream) -> void:
+	_sound.stream = stream
+	_sound.play()
