@@ -1,11 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="106" viewBox="0 0 96 106" shape-rendering="crispEdges">
-<ellipse cx="50" cy="87" rx="44" ry="15" fill="#091116" opacity=".48" shape-rendering="auto"/>
-<path fill="#16242a" d="M6 33l20-21h62v67L68 96H6z"/>
-<path fill="#83918b" d="M9 34l19-19h56L66 34z"/>
-<path fill="#536663" d="M9 37h55v55H9z"/>
-<path fill="#384b4c" d="M67 36l17-17v58L67 91z"/>
-<path fill="#253738" d="M16 46h42v32H16z"/>
-<path fill="#637675" d="M19 49h36v4H19zm0 8h36v3H19zm0 7h36v3H19z"/>
-<path fill="#d49c51" d="M12 40h10v4H12zm38 0h10v4H50zM12 84h10v4H12zm38 0h10v4H50z"/>
-<path fill="#91c9ad" d="M31 72h11v3H31z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="82" height="100" viewBox="0 0 82 100" shape-rendering="crispEdges">
+<!-- Floor contact spans x=4..78 and y=61..95. The lid is raised 40 px. -->
+<path fill="#16272c" d="M4 21h74v74H4z"/>
+<path fill="#9caf9d" d="M7 23h68v31H7z"/>
+<path fill="#596f65" d="M10 26h62v24H10z"/>
+<path fill="#7f9484" d="M13 29h56v17H13z"/>
+<path fill="#526660" d="M17 32h48v3H17zm0 8h48v3H17z"/>
+<path fill="#d5ae69" d="M7 23h7v31H7zm61 0h7v31h-7z"/>
+<path fill="#d9e0c4" d="M18 23h46v2H18z"/>
+<path fill="#405453" d="M7 57h68v35H7z"/>
+<path fill="#6f8276" d="M7 57h68v4H7z"/>
+<path fill="#223739" d="M15 64h52v21H15z"/>
+<path fill="#58706a" d="M18 67h46v4H18zm0 7h46v3H18zm0 6h46v2H18z"/>
+<path fill="#bb8b48" d="M7 61h7v31H7zm61 0h7v31h-7z"/>
+<path fill="#96cdb5" d="M49 64h10v2H49z"/>
+<path fill="#263536" d="M7 90h68v3H7z"/>
 </svg>

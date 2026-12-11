@@ -1,6 +1,7 @@
 extends Camera2D
 
 @export var world_bounds: Rect2i = Rect2i(0, 0, 1920, 1200)
+@export_range(0.75, 2.0, 0.05) var base_zoom: float = 1.25
 
 
 func _ready() -> void:
@@ -18,4 +19,4 @@ func _fit_world() -> void:
 	var minimum_zoom: float = maxf(
 		visible_size.x / world_bounds.size.x, visible_size.y / world_bounds.size.y
 	)
-	zoom = Vector2.ONE * maxf(1.0, minimum_zoom)
+	zoom = Vector2.ONE * maxf(base_zoom, minimum_zoom)
