@@ -2,7 +2,9 @@ class_name SiderionLoadingScreen
 extends Node
 ## Tela reutilizável. Uma instância carrega um destino e se libera após o fade.
 
-const LOGO_READ_TIME: float = 0.85
+const ORBIT_SECONDS: float = 8.0
+const ORBIT_START_DELAY: float = 0.35
+const MAX_ADVANCE_PER_SECOND: float = 0.7
 
 const FACTS: PackedStringArray = [
 	"A luz do Sol leva cerca de 8 minutos para chegar à Terra.",
@@ -26,8 +28,8 @@ var _failed_paths: Array[String] = []
 var _running: bool = false
 var _leaving: bool = false
 var _chimed: bool = false
-var _intro: Tween
-var _bar_tween: Tween
+var _orbit_elapsed: float = 0.0
+var _ready_scene: PackedScene
 
 @onready var _view: Control = $Canvas/Viewport
 @onready var _backdrop: ColorRect = $Canvas/Viewport/BlackBackdrop
@@ -40,7 +42,7 @@ var _bar_tween: Tween
 @onready var _status: Label = $Canvas/Viewport/Readout/Status
 @onready var _percent: Label = $Canvas/Viewport/Readout/Percentage
 @onready var _fact: Label = $Canvas/Viewport/Readout/Fact
-@onready var _bar: ProgressBar = $Canvas/Viewport/Readout/Line
+@onready var _bar: SiderionOrbitProgress = $Canvas/Viewport/Readout/Line
 @onready var _retry_button: Button = $Canvas/Viewport/Readout/Retry
 @onready var _ambient: AudioStreamPlayer = $Ambient
 @onready var _reveal_sound: AudioStreamPlayer = $Reveal
@@ -55,7 +57,7 @@ func _ready() -> void:
 
 ## Com auto_start desligado, chame begin depois de incluir a tela na árvore.
 func begin(scene_path: String, warm_resources: PackedStringArray = PackedStringArray()) -> void:
-	if _running or _leaving:
+	if _running or _leaving or _ready_scene != null:
 		return
 	_scene_path = scene_path
 	_context_paths = warm_resources.duplicate()
@@ -66,7 +68,10 @@ func begin(scene_path: String, warm_resources: PackedStringArray = PackedStringA
 	_retry_button.hide()
 	_fact.text = ""
 	_fact.modulate.a = 0.0
-	_set_progress(0.0)
+	real_progress = 0.0
+	_orbit_elapsed = 0.0
+	_bar.fraction = 0.0
+	_percent.text = "0%"
 	_status.text = "Inicializando sistemas…"
 
 	var paths: PackedStringArray = PackedStringArray([scene_path])
@@ -90,13 +95,12 @@ func begin(scene_path: String, warm_resources: PackedStringArray = PackedStringA
 
 
 func _start_intro() -> void:
-	_intro = create_tween().set_parallel(true)
-	_intro.tween_property(_material, "shader_parameter/sky", 1.0, 1.1).from(0.0).set_trans(Tween.TRANS_SINE)
-	_intro.tween_property(_material, "shader_parameter/reveal", 1.0, 1.65).from(0.0).set_delay(0.30).set_trans(Tween.TRANS_SINE)
-	_intro.tween_property(_logo, "modulate:a", 1.0, 1.15).from(0.0).set_delay(0.61).set_trans(Tween.TRANS_SINE)
-	_intro.tween_property(_ship, "modulate:a", 0.85, 1.3).from(0.0).set_delay(0.45)
-	_intro.tween_property(_panel, "modulate:a", 1.0, 0.5).from(0.0).set_delay(0.15)
-	_intro.chain().tween_interval(LOGO_READ_TIME)
+	var intro: Tween = create_tween().set_parallel(true)
+	intro.tween_property(_material, "shader_parameter/sky", 1.0, 1.1).from(0.0).set_trans(Tween.TRANS_SINE)
+	intro.tween_property(_material, "shader_parameter/reveal", 1.0, 1.65).from(0.0).set_delay(0.30).set_trans(Tween.TRANS_SINE)
+	intro.tween_property(_logo, "modulate:a", 1.0, 1.15).from(0.0).set_delay(0.61).set_trans(Tween.TRANS_SINE)
+	intro.tween_property(_ship, "modulate:a", 0.85, 1.3).from(0.0).set_delay(0.45)
+	intro.tween_property(_panel, "modulate:a", 1.0, 0.5).from(0.0).set_delay(0.15)
 	var ambience: AudioStreamOggVorbis = _ambient.stream as AudioStreamOggVorbis
 	ambience.loop = true
 	_ambient.play()
@@ -114,7 +118,9 @@ func _process(delta: float) -> void:
 		_reveal_sound.play()
 	if _running:
 		_poll_resources()
-	if _running and _failed_paths.is_empty() and _elapsed >= 4.5:
+	if (_running or _ready_scene != null) and _failed_paths.is_empty() and not _leaving:
+		_update_orbit(delta)
+	if (_running or _ready_scene != null) and _failed_paths.is_empty() and not _leaving and _elapsed >= 4.5:
 		var index: int = int((_elapsed - 4.5) / 7.0) % FACTS.size()
 		_fact.text = FACTS[index]
 		_fact.modulate.a = move_toward(_fact.modulate.a, 1.0, delta * 1.5)
@@ -147,7 +153,7 @@ func _poll_resources() -> void:
 	for path: String in _progress_by_path:
 		total += _progress_by_path[path]
 	if not _progress_by_path.is_empty():
-		_set_progress(maxf(real_progress, total / float(_progress_by_path.size())))
+		real_progress = maxf(real_progress, total / float(_progress_by_path.size()))
 	_running = not _pending.is_empty()
 	if not _failed_paths.is_empty():
 		_show_failure()
@@ -159,23 +165,23 @@ func _poll_resources() -> void:
 			_failed_paths.append(_scene_path)
 			_show_failure()
 			return
+		real_progress = 1.0
+		_ready_scene = scene
+		_status.text = "Em trajetória para a Terra…"
+
+
+func _update_orbit(delta: float) -> void:
+	_orbit_elapsed += delta
+	var journey: float = clampf((_orbit_elapsed - ORBIT_START_DELAY) / ORBIT_SECONDS, 0.0, 1.0)
+	var target: float = minf(journey, real_progress)
+	var next: float = move_toward(_bar.fraction, target, MAX_ADVANCE_PER_SECOND * delta)
+	if next != _bar.fraction:
+		_bar.fraction = next
+		_percent.text = "%d%%" % floori(next * 100.0)
+	if _bar.fraction == 1.0 and _ready_scene != null:
 		_leaving = true
-		_set_progress(1.0)
 		_status.text = "Destino pronto."
-		_show_destination_after_intro(scene)
-
-
-func _set_progress(value: float) -> void:
-	if is_equal_approx(real_progress, value):
-		return
-	real_progress = value
-	var target: float = 100.0 * real_progress
-	_percent.text = "%d%%" % floori(target)
-	if _bar_tween != null:
-		_bar_tween.kill()
-	if not is_equal_approx(_bar.value, target):
-		_bar_tween = create_tween()
-		_bar_tween.tween_property(_bar, "value", target, 0.16).set_trans(Tween.TRANS_SINE)
+		_open_destination.call_deferred(_ready_scene)
 
 
 func _show_failure() -> void:
@@ -192,18 +198,13 @@ func _retry() -> void:
 	begin(_scene_path, _context_paths)
 
 
-func _show_destination_after_intro(scene: PackedScene) -> void:
-	if _intro.is_running():
-		await _intro.finished
-	_open_destination.call_deferred(scene)
-
-
 func _open_destination(scene: PackedScene) -> void:
 	var tree: SceneTree = get_tree()
 	var previous: Node = tree.current_scene
 	var destination: Node = scene.instantiate()
 	if destination == null:
 		_leaving = false
+		_ready_scene = null
 		_failed_paths.append(_scene_path)
 		_show_failure()
 		return

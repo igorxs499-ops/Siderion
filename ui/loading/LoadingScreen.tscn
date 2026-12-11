@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://ui/loading/loading_screen.gd" id="1"]
 [ext_resource type="Shader" path="res://ui/loading/orbit.gdshader" id="2"]
@@ -10,6 +10,8 @@
 [ext_resource type="AudioStream" path="res://art/loading/ambient.ogg" id="8"]
 [ext_resource type="AudioStream" path="res://art/loading/reveal.ogg" id="9"]
 
+[ext_resource type="Script" path="res://ui/loading/orbit_progress.gd" id="10"]
+
 [sub_resource type="ShaderMaterial" id="OrbitMaterial"]
 resource_local_to_scene = true
 shader = ExtResource("2")
@@ -18,12 +20,6 @@ shader_parameter/dust_map = ExtResource("5")
 shader_parameter/sky = 0.0
 shader_parameter/reveal = 0.0
 shader_parameter/orbit_time = 0.0
-
-[sub_resource type="StyleBoxFlat" id="Track"]
-bg_color = Color(0.37, 0.42, 0.47, 0.46)
-
-[sub_resource type="StyleBoxFlat" id="Fill"]
-bg_color = Color(0.89, 0.78, 0.6, 1)
 
 [node name="LoadingScreen" type="Node"]
 script = ExtResource("1")
@@ -96,9 +92,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -266.0
-offset_top = -119.0
+offset_top = -157.0
 offset_right = 266.0
-offset_bottom = -38.0
+offset_bottom = -35.0
 mouse_filter = 2
 
 [node name="Status" type="Label" parent="Canvas/Viewport/Readout"]
@@ -122,23 +118,21 @@ theme_override_font_sizes/font_size = 16
 text = "0%"
 horizontal_alignment = 2
 
-[node name="Line" type="ProgressBar" parent="Canvas/Viewport/Readout"]
+[node name="Line" type="Control" parent="Canvas/Viewport/Readout"]
 layout_mode = 0
 anchor_right = 1.0
-offset_top = 31.0
-offset_bottom = 33.0
+offset_top = 23.0
+offset_bottom = 73.0
+texture_filter = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("Track")
-theme_override_styles/fill = SubResource("Fill")
-step = 0.0
-show_percentage = false
+script = ExtResource("10")
 
 [node name="Fact" type="Label" parent="Canvas/Viewport/Readout"]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 0
 anchor_right = 1.0
-offset_top = 42.0
-offset_bottom = 79.0
+offset_top = 80.0
+offset_bottom = 122.0
 theme_override_colors/font_color = Color(0.67, 0.74, 0.79, 1)
 theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
