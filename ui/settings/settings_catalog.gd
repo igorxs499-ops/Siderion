@@ -1,0 +1,53 @@
+extends RefCounted
+
+const CATALOG: Array[Array] = [
+	[
+		[&"", "Idioma", "language", "locked", "Português (BR)", "A tradução completa para inglês ainda não está disponível."],
+		[&"fullscreen", "Modo de tela", "graphics", "screen"],
+		[&"fps", "Limite de FPS", "fps", "choice", [30, 60, 90, 120, 0], ["30 FPS", "60 FPS", "90 FPS", "120 FPS", "Ilimitado"]],
+		[&"haptics", "Vibração", "vibration", "toggle"],
+		[&"", "Salvamento automático", "save", "locked", "Indisponível", "O jogo ainda não possui sistema de salvamento."],
+	],
+	[
+		[&"preset", "Qualidade gráfica", "graphics", "choice", [0, 1, 2, 3, 4], ["Baixa", "Média", "Alta", "Ultra", "Personalizada"]],
+		[&"render_scale", "Escala de renderização", "graphics", "slider", 50, 100, 1, "%", "Resolução do fundo astronômico, com a interface em resolução nativa."],
+		[&"", "Iluminação dinâmica", "light", "locked", "Indisponível", "A cena jogável atual não usa iluminação dinâmica."],
+		[&"", "Qualidade das sombras", "light", "locked", "Indisponível", "As sombras das cenas anteriores são sprites fixos."],
+		[&"", "Reflexos", "light", "locked", "Indisponível", "O sistema de reflexos ainda não foi implementado."],
+		[&"particles", "Densidade de partículas", "light", "slider", 0, 100, 1, "%"],
+		[&"atmosphere", "Efeitos atmosféricos", "light", "toggle"],
+		[&"glow", "Brilho orbital", "light", "toggle"],
+		[&"background_motion", "Fundo do menu animado", "fps", "toggle"],
+		[&"fps_counter", "Contador de FPS", "fps", "toggle"],
+	],
+	[
+		[&"volume", "Volume geral", "audio", "slider", 0, 100, 1, "%"],
+		[&"music", "Música", "audio", "slider", 0, 100, 1, "%"],
+		[&"sfx", "Efeitos sonoros", "audio", "slider", 0, 100, 1, "%", "Inclui o efeito da revelação na abertura."],
+		[&"ambience", "Sons ambientais", "audio", "slider", 0, 100, 1, "%"],
+		[&"interface", "Interface", "audio", "slider", 0, 100, 1, "%"],
+		[&"", "Diálogos", "audio", "locked", "Indisponível", "O jogo ainda não possui áudio de diálogos."],
+		[&"mute", "Silenciar o jogo", "audio", "toggle"],
+	],
+	[
+		[&"joystick_size", "Tamanho do joystick", "controls", "slider", 70, 130, 1, "%"],
+		[&"joystick_opacity", "Opacidade do joystick", "controls", "slider", 25, 100, 1, "%"],
+		[&"sensitivity", "Sensibilidade", "controls", "slider", 50, 150, 1, "%"],
+		[&"dead_zone", "Zona morta", "controls", "slider", 0, 40, 1, "%"],
+		[&"dynamic_joystick", "Modo do joystick", "controls", "choice", [false, true], ["Fixo", "Dinâmico"]],
+		[&"control_inset_x", "Posição horizontal", "controls", "slider", 10, 120, 1, " px"],
+		[&"control_inset_y", "Distância da borda inferior", "controls", "slider", 10, 105, 1, " px"],
+		[&"left_handed", "Mão dominante", "controls", "choice", [false, true], ["Destro", "Canhoto"]],
+		[&"haptic_strength", "Intensidade da vibração", "vibration", "slider", 0, 100, 1, "%"],
+	],
+	[
+		[&"text_size", "Tamanho dos textos", "text", "slider", 90, 140, 5, "%"],
+		[&"interface_scale", "Escala da interface", "graphics", "slider", 90, 125, 5, "%"],
+		[&"contrast", "Alto contraste", "light", "toggle"],
+		[&"reduce_motion", "Reduzir movimento", "fps", "toggle"],
+		[&"reduce_lights", "Reduzir efeitos luminosos", "light", "toggle"],
+		[&"", "Legendas", "text", "locked", "Indisponível", "Ainda não existem diálogos para legendar."],
+		[&"", "Tamanho das legendas", "text", "locked", "Indisponível", "Disponível após a implementação das legendas."],
+		[&"indicators", "Indicadores visuais", "access", "toggle"],
+	],
+]

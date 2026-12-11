@@ -7,13 +7,65 @@ const MOUSE_INDEX: int = -2
 const NO_POINTER: int = -1
 
 @export_range(0.0, 0.9) var dead_zone: float = 0.15
+@export var preview_mode: bool = false
 var direction: Vector2 = Vector2.ZERO
 
 var _pointer: int = NO_POINTER
 var _offset: Vector2 = Vector2.ZERO
+var _active_center: Vector2
+var _sensitivity: float = 1.0
+var _dynamic: bool = false
+var _settings: SiderionSettings
+
+
+func _ready() -> void:
+	_settings = get_node_or_null("/root/SettingsManager") as SiderionSettings
+	if _settings != null:
+		_settings.changed.connect(_settings_changed)
+		_apply_preferences()
+
+
+func _settings_changed(key: StringName) -> void:
+	if key == &"" or String(key).begins_with("joystick_") or String(key).begins_with("control_inset_") 		or key in [&"left_handed", &"dynamic_joystick", &"sensitivity", &"dead_zone"]:
+		_apply_preferences()
+
+
+func _apply_preferences() -> void:
+	var factor: float = 0.65 if preview_mode else 1.0
+	var width: float = 152.0 * float(_settings.read(&"joystick_size")) / 100.0 * factor
+	var inset_x: float = float(_settings.read(&"control_inset_x")) * factor
+	var inset_y: float = float(_settings.read(&"control_inset_y")) * factor
+	var right: bool = bool(_settings.read(&"left_handed"))
+	anchor_left = 1.0 if right else 0.0
+	anchor_right = anchor_left
+	anchor_top = 1.0
+	anchor_bottom = 1.0
+	offset_left = -inset_x - width if right else inset_x
+	offset_right = -inset_x if right else inset_x + width
+	offset_top = -inset_y - width
+	offset_bottom = -inset_y
+	self_modulate.a = float(_settings.read(&"joystick_opacity")) / 100.0
+	dead_zone = float(_settings.read(&"dead_zone")) / 100.0
+	_sensitivity = float(_settings.read(&"sensitivity")) / 100.0
+	_dynamic = bool(_settings.read(&"dynamic_joystick"))
+	_reset()
+
+
+func contains_point(viewport_position: Vector2) -> bool:
+	if not is_visible_in_tree() or not Rect2(Vector2.ZERO, size).has_point(_local_point(viewport_position)):
+		return false
+	if preview_mode:
+		var ancestor: Node = get_parent()
+		while ancestor != null:
+			if ancestor is ScrollContainer:
+				return ancestor.get_global_rect().has_point(viewport_position)
+			ancestor = ancestor.get_parent()
+	return true
 
 
 func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_press(event.index, event.position)
@@ -37,14 +89,17 @@ func _notification(what: int) -> void:
 
 func _press(index: int, viewport_position: Vector2) -> void:
 	var local_position: Vector2 = _local_point(viewport_position)
-	if _pointer == NO_POINTER and Rect2(Vector2.ZERO, size).has_point(local_position):
+	if _pointer == NO_POINTER and contains_point(viewport_position):
 		_pointer = index
+		_active_center = local_position.clamp(size * 0.31, size * 0.69) if _dynamic else size * 0.5
+		if _settings != null and preview_mode:
+			_settings.pulse(24)
 		_drag(viewport_position)
 
 
 func _drag(viewport_position: Vector2) -> void:
 	var radius: float = _travel_radius()
-	_offset = (_local_point(viewport_position) - size * 0.5).limit_length(radius)
+	_offset = ((_local_point(viewport_position) - _active_center) * _sensitivity).limit_length(radius)
 	var magnitude: float = _offset.length() / radius
 	direction = Vector2.ZERO
 	if magnitude > dead_zone:
@@ -77,7 +132,7 @@ func _travel_radius() -> float:
 
 
 func _draw() -> void:
-	var center: Vector2 = size * 0.5
+	var center: Vector2 = _active_center if _pointer != NO_POINTER else size * 0.5
 	var outer: float = minf(size.x, size.y) * 0.45
 	draw_circle(center, outer, Color("#0b161dd8"), true, -1.0, true)
 	draw_arc(center, outer, 0.0, TAU, 44, Color("#86c7c2a6"), 2.0, true)

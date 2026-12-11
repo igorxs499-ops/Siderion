@@ -1,12 +1,15 @@
 class_name SiderionMainMenu
 extends Control
 
+const SETTINGS_MENU: PackedScene = preload("res://ui/settings/SettingsMenu.tscn")
 const GAMEPLAY: PackedScene = preload("res://world/empty_gameplay.tscn")
 const SELECT: AudioStream = preload("res://art/menu/select.wav")
 const CONFIRM: AudioStream = preload("res://art/menu/confirm.wav")
 const BACK: AudioStream = preload("res://art/menu/back.wav")
 const PANEL: AudioStream = preload("res://art/menu/panel.wav")
 
+var _settings_display: SiderionSettingsMenu
+var _settings_fade: Tween
 var _time: float = 0.0
 var _parallax: float = 0.0
 var _panel_name: StringName
@@ -16,7 +19,7 @@ var _saved_back_behavior: bool = true
 var _last_select_ms: int = -1000
 var _modal_pointer: int = -1
 
-@onready var _preferences: SiderionSettings = get_node("/root/SiderionPreferences")
+@onready var _preferences: SiderionSettings = get_node("/root/SettingsManager")
 @onready var _background: TextureRect = $Sky
 @onready var _material: ShaderMaterial = _background.material as ShaderMaterial
 @onready var _courier: TextureRect = $Courier
@@ -29,10 +32,6 @@ var _modal_pointer: int = -1
 @onready var _sheet: PanelContainer = $SafeArea/Sheet
 @onready var _title: Label = $SafeArea/Sheet/Content/Title
 @onready var _copy: Label = $SafeArea/Sheet/Content/Copy
-@onready var _settings: GridContainer = $SafeArea/Sheet/Content/Settings
-@onready var _volume: HSlider = $SafeArea/Sheet/Content/Settings/Volume
-@onready var _quality: Button = $SafeArea/Sheet/Content/Settings/Quality
-@onready var _fps: Button = $SafeArea/Sheet/Content/Settings/Fps
 @onready var _accept: Button = $SafeArea/Sheet/Content/Actions/Accept
 @onready var _back: Button = $SafeArea/Sheet/Content/Actions/Back
 @onready var _music: AudioStreamPlayer = $Music
@@ -46,9 +45,6 @@ func _ready() -> void:
 	_car.activated.connect(_activate_option)
 	_accept.pressed.connect(_accept_panel)
 	_back.pressed.connect(_close_panel)
-	_volume.value_changed.connect(_volume_changed)
-	_quality.pressed.connect(_cycle_quality)
-	_fps.pressed.connect(_cycle_fps)
 	_version.text = "v" + str(ProjectSettings.get_setting("application/config/version"))
 	resized.connect(_apply_safe_area)
 	_sheet.minimum_size_changed.connect(_fit_sheet)
@@ -66,6 +62,10 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_instance_valid(_settings_display):
+		return
+	if bool(_preferences.read(&"reduce_motion")) or not bool(_preferences.read(&"background_motion")):
+		delta = 0.0
 	_time += delta
 	_parallax = lerpf(_parallax, (_car.offset - 1.0) / 3.0, 1.0 - exp(-delta * 2.4))
 	_material.set_shader_parameter("orbit_time", _time)
@@ -82,7 +82,7 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not _launching and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+	if not _launching and not is_instance_valid(_settings_display) and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
 		_go_back()
 		get_viewport().set_input_as_handled()
 
@@ -169,8 +169,7 @@ func _activate_option(index: int) -> void:
 		1:
 			_open_gameplay()
 		2:
-			_open_panel(&"settings", "Configurações",
-				"As alterações são salvas neste dispositivo.")
+			_open_settings()
 		3:
 			_open_panel(&"credits", "Créditos",
 				"SIDÉRION\nDesenvolvimento e produção visual: projeto SIDÉRION e Codex.\nArte orbital e trilha ambiente produzidas para o jogo.\nMotor: Godot 4.7. Tipografia: Liberation Serif.")
@@ -179,7 +178,9 @@ func _activate_option(index: int) -> void:
 
 
 func _go_back() -> void:
-	if not _panel_name.is_empty():
+	if is_instance_valid(_settings_display):
+		_settings_display.request_back()
+	elif not _panel_name.is_empty():
 		_close_panel()
 	elif not _launching:
 		_open_panel(&"exit", "Sair de SIDÉRION", "Deseja encerrar o jogo?", "Sair")
@@ -193,13 +194,9 @@ func _open_panel(id: StringName, heading: String, body: String, action: String =
 	_hint.hide()
 	_title.text = heading
 	_copy.text = body
-	_settings.visible = id == &"settings"
 	_accept.visible = not action.is_empty()
 	_accept.text = action
 	_back.text = "Cancelar" if id == &"exit" else "Voltar"
-	if _settings.visible:
-		_volume.set_value_no_signal(_preferences.volume)
-		_update_settings_text()
 	_sheet.show()
 	_fit_sheet.call_deferred()
 	_modal.show()
@@ -220,9 +217,6 @@ func _fit_sheet() -> void:
 
 func _close_panel() -> void:
 	if _panel_name.is_empty() or _launching:
-		return
-	if _panel_name == &"settings" and _preferences.save() != OK:
-		_copy.text = "As configurações estão aplicadas, mas não puderam ser salvas."
 		return
 	_cancel_touch()
 	_panel_name = &""
@@ -263,26 +257,44 @@ func _open_gameplay() -> void:
 	_music.stop()
 	get_tree().change_scene_to_packed(GAMEPLAY)
 
-func _volume_changed(amount: float) -> void:
-	_preferences.update_volume(amount)
+func _open_settings() -> void:
+	if is_instance_valid(_settings_display):
+		return
+	_car.active = false
+	_settings_display = SETTINGS_MENU.instantiate() as SiderionSettingsMenu
+	add_child(_settings_display)
+	_settings_display.closed.connect(_close_settings)
+	_play(PANEL)
+	if not bool(_preferences.read(&"reduce_motion")):
+		_settings_fade = create_tween().set_trans(Tween.TRANS_SINE)
+		_settings_fade.tween_property(_settings_display, "modulate:a", 1.0, 0.23).from(0.0)
+		_settings_fade.tween_callback(_hide_menu_under_settings)
+	else:
+		_hide_menu_under_settings()
 
 
-func _cycle_quality() -> void:
-	_preferences.update_quality(0 if _preferences.economical else 1)
-	_update_settings_text()
-	_play(SELECT)
+func _hide_menu_under_settings() -> void:
+	# A composição do menu fica por baixo somente durante o fade.
+	if is_instance_valid(_settings_display) and not _settings_display.is_queued_for_deletion():
+		_background.hide()
+		_courier.hide()
+		_safe.hide()
 
 
-func _cycle_fps() -> void:
-	_preferences.update_fps((_preferences.fps_index + 1) % 3)
-	_update_settings_text()
-	_play(SELECT)
-
-
-func _update_settings_text() -> void:
-	_quality.text = "Econômica   ›" if _preferences.economical else "Nativa   ›"
-	var cap: int = _preferences.FPS_VALUES[_preferences.fps_index]
-	_fps.text = "%d FPS   ›" % cap if cap > 0 else "Sem limite   ›"
+func _close_settings() -> void:
+	if _settings_fade != null:
+		_settings_fade.kill()
+	_background.show()
+	_courier.show()
+	_safe.show()
+	_play(BACK)
+	if not bool(_preferences.read(&"reduce_motion")):
+		var fade: Tween = create_tween().set_trans(Tween.TRANS_SINE)
+		fade.tween_property(_settings_display, "modulate:a", 0.0, 0.23)
+		await fade.finished
+	_settings_display.queue_free()
+	_settings_display = null
+	_car.active = true
 
 
 func _quit_game() -> void:
@@ -295,6 +307,7 @@ func _quit_game() -> void:
 	_music.stop()
 	_sound.stop()
 	await get_tree().process_frame
+	_preferences.flush()
 	get_tree().quit()
 
 

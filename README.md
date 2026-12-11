@@ -23,13 +23,25 @@ Os recursos 2D estão em `art/loading/`. A arte orbital e o ícone adaptado fora
 
 Navegue com um deslize vertical, a roda do mouse ou as setas do teclado. Um toque em outra opção a traz para o centro. Toque na opção central ou pressione Enter para abrir. **Continuar** aparece desabilitado enquanto SIDÉRION não possui um sistema de salvamento.
 
-**Configurações** aplica volume geral, limite de 30 ou 60 FPS (ou sem limite) e qualidade gráfica. Nativa desenha na resolução da tela; Econômica usa a resolução lógica base, com expansão para a proporção da janela, para reduzir o custo em telas de alta resolução. As preferências ficam em um arquivo local. O menu inclui créditos e confirmação de saída.
+**Configurações** abre a cena independente com cinco categorias. O contorno dourado segue a categoria ativa e a nave desaparece no trecho da órbita atrás da Terra. O menu principal inclui créditos e confirmação de saída.
 
 A arte orbital e o sprite da nave são imagens 2D feitas para o projeto. A trilha e os efeitos de navegação foram sintetizados. A licença da fonte Liberation Serif acompanha os arquivos em `art/menu/`.
 
+## Configurações
+
+As preferências são aplicadas durante o ajuste e gravadas automaticamente em `user://settings.cfg` pelo `SettingsManager`. Arrastar um controle não gera uma gravação por quadro. A versão do arquivo é validada e as preferências anteriores de volume e FPS são migradas quando disponíveis. O comando **Restaurar padrões** pede confirmação.
+
+- **Geral:** cinco limites de FPS, modo de janela em desktop e vibração em Android com suporte a motor háptico. O modo de tela Android é fixo.
+- **Gráficos:** predefinições para o cenário orbital, escala real do fundo em SubViewport de 50% a 100%, partículas, halo atmosférico, brilho, movimento dos menus e contador de FPS nesta tela. A interface fica na resolução nativa.
+- **Áudio:** volume geral, música, efeitos, ambiente, interface e mudo. Os barramentos são separados.
+- **Controles:** tamanho, opacidade, sensibilidade, zona morta, joystick fixo ou dinâmico, deslocamentos, lado e força háptica. A prévia usa o joystick existente. A movimentação continua em oito direções.
+- **Acessibilidade:** textos, espaçamento dos controles, contraste, redução de movimentos e brilhos, e indicações textuais na tela de configurações.
+
+A tradução completa em inglês, salvamento automático, iluminação dinâmica, sombras configuráveis, reflexos, diálogos e legendas aparecem como indisponíveis até que seus sistemas estejam prontos.
+
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.1) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.2) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 
@@ -43,6 +55,7 @@ Para exportar localmente, instale os templates da mesma versão do Godot, o JDK 
 | `earth/components/` | Mobiliário, instalações, paredes, piso em TileMapLayer e pontos de transição |
 | `art/earth/` | Azulejos, sprites e iluminação ambiente 2D |
 | `ui/menu/`, `art/menu/` | Menu, carrossel, preferências, cenário e áudio |
+| `ui/settings/`, `art/settings/`, `default_bus_layout.tres` | Configurações, preferências, arte orbital, ícones e barramentos de áudio |
 | `tests/` | Integração da arena e rotas jogáveis do Centro Espacial |
 
 Cada área tem seu próprio piso, camada de profundidade, limites de câmera, portais e pontos de chegada. As três plantas são autorais e os objetos compartilham texturas. Durante a troca, a área anterior sai da árvore e o jogador e a interface são mantidos.
@@ -55,6 +68,7 @@ godot --headless --path . --script res://tests/stage_01.gd --fixed-fps 60
 godot --headless --path . --script res://tests/stage_02.gd --fixed-fps 60
 godot --headless --path . --script res://tests/loading_screen.gd --max-fps 120
 godot --headless --path . --script res://tests/main_menu.gd
+godot --headless --path . --script res://tests/settings_menu.gd
 ```
 
 O teste da Etapa 02 percorre as salas e instalações pelas entradas, verifica as transições nos dois sentidos, os limites da câmera e a colisão de parede. Desempenho e conforto do toque devem ser validados em aparelho físico.

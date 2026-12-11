@@ -213,39 +213,6 @@ theme_override_font_sizes/font_size = 36
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="Settings" type="GridContainer" parent="SafeArea/Sheet/Content"]
-layout_mode = 2
-columns = 2
-theme_override_constants/h_separation = 18
-theme_override_constants/v_separation = 9
-
-[node name="VolumeLabel" type="Label" parent="SafeArea/Sheet/Content/Settings"]
-layout_mode = 2
-text = "Volume geral"
-
-[node name="Volume" type="HSlider" parent="SafeArea/Sheet/Content/Settings"]
-custom_minimum_size = Vector2(162, 28)
-layout_mode = 2
-size_flags_horizontal = 3
-max_value = 1.0
-step = 0.01
-
-[node name="QualityLabel" type="Label" parent="SafeArea/Sheet/Content/Settings"]
-layout_mode = 2
-text = "Qualidade gráfica"
-
-[node name="Quality" type="Button" parent="SafeArea/Sheet/Content/Settings"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="FpsLabel" type="Label" parent="SafeArea/Sheet/Content/Settings"]
-layout_mode = 2
-text = "Limite de FPS"
-
-[node name="Fps" type="Button" parent="SafeArea/Sheet/Content/Settings"]
-layout_mode = 2
-size_flags_horizontal = 3
-
 [node name="Actions" type="HBoxContainer" parent="SafeArea/Sheet/Content"]
 layout_mode = 2
 theme_override_constants/separation = 12
@@ -262,7 +229,9 @@ text = "Voltar"
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("11")
+bus = &"Music"
 volume_db = -42.0
 
 [node name="Sound" type="AudioStreamPlayer" parent="."]
+bus = &"Interface"
 volume_db = -8.0

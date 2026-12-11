@@ -17,7 +17,6 @@ func _run() -> void:
 		return
 	await create_timer(0.75).timeout
 	var menu: SiderionMainMenu = current_scene as SiderionMainMenu
-	var preferences: SiderionSettings = root.get_node("SiderionPreferences")
 	var carousel: SiderionCarousel = menu.get_node("SafeArea/Carousel")
 	var sheet: Control = menu.get_node("SafeArea/Sheet")
 	var center: Vector2 = carousel.global_position + Vector2(120, SiderionCarousel.CENTER_Y)
@@ -38,39 +37,14 @@ func _run() -> void:
 		await create_timer(0.38).timeout
 	_tap(center)
 	await create_timer(0.40).timeout
-	if not _check(sheet.visible and menu.get_node("SafeArea/Sheet/Content/Title").text == "Configurações",
-		"toque abre Configurações"):
+	var settings: SiderionSettingsMenu = menu.get_node_or_null("SettingsMenu") as SiderionSettingsMenu
+	if not _check(is_instance_valid(settings), "toque abre o menu independente de configurações"):
 		return
-
-	var quality: Button = menu.get_node("SafeArea/Sheet/Content/Settings/Quality")
-	var fps: Button = menu.get_node("SafeArea/Sheet/Content/Settings/Fps")
-	var accept: Button = menu.get_node("SafeArea/Sheet/Content/Actions/Accept")
-	var back: Button = menu.get_node("SafeArea/Sheet/Content/Actions/Back")
-	_tap(quality.get_global_rect().get_center())
-	await process_frame
-	await process_frame
-	_tap(fps.get_global_rect().get_center())
-	await process_frame
-	await process_frame
-	var slider: HSlider = menu.get_node("SafeArea/Sheet/Content/Settings/Volume")
-	var slider_point: Vector2 = slider.get_global_rect().position + slider.size * Vector2(0.35, 0.5)
-	_tap(slider_point)
-	await process_frame
-	await process_frame
-	if not _check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT and Engine.max_fps == 0
-		and preferences.volume < 0.55, "toque aplica qualidade, limite de FPS e volume"):
+	_key(KEY_ESCAPE)
+	await create_timer(0.40).timeout
+	if not _check(not is_instance_valid(settings) and carousel.selected == 2,
+		"voltar das configurações preserva a seleção do carrossel"):
 		return
-	_tap(back.get_global_rect().get_center())
-	await create_timer(0.35).timeout
-	var saved: ConfigFile = ConfigFile.new()
-	if not _check(not sheet.visible and carousel.selected == 2
-		and saved.load(preferences.PATH) == OK and saved.get_value("display", "economical"),
-		"configurações são gravadas e o carrossel mantém a seleção"):
-		return
-	preferences.update_quality(0)
-	preferences.update_fps(1)
-	preferences.update_volume(0.85)
-	preferences.save()
 
 	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	await create_timer(0.42).timeout
