@@ -11,9 +11,17 @@ O Centro Espacial Terrestre é o primeiro ambiente da campanha. O projeto usa Go
 
 A arena da etapa anterior continua disponível em `world/training_ground.tscn`. Abra a cena e pressione **F6**. No Centro Espacial, o zoom aprovado de 1,25× fica em **Base Zoom**, no nó **Player → Camera** de `earth/space_center.tscn`.
 
+## Abertura cinematográfica
+
+A cena `ui/loading/LoadingScreen.tscn` carrega o Centro Espacial e os recursos da recepção em segundo plano. A porcentagem agrega o progresso real informado pelo Godot para os dois pedidos e chega a 100% quando ambos estão prontos. A cena de destino entra na árvore assim que o carregamento conclui. O fade já começa nesse momento, então carregamentos rápidos exibem uma versão abreviada da abertura.
+
+Para reutilizar a tela, configure **Target Scene** e **Context Resources** no Inspetor ou instancie a cena com **Auto Start** desativado e chame `begin(caminho_da_cena, recursos_de_contexto)` depois de adicioná-la à árvore. Use apenas as dependências necessárias para a área de chegada. Em caso de falha, a tela permanece aberta e permite tentar novamente.
+
+Os recursos 2D estão em `art/loading/`. A arte orbital e o ícone adaptado foram produzidos para este projeto. O letreiro e a nave foram desenhados em SVG e os dois sons foram sintetizados. O ícone Android usa versões clássica e adaptativa.
+
 ## Android
 
-Baixe o APK de teste na [pré-release da Etapa 02](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.2.0) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.2.1) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 
@@ -36,6 +44,7 @@ Cada área tem seu próprio piso, camada de profundidade, limites de câmera, po
 godot --headless --editor --path . --import
 godot --headless --path . --script res://tests/stage_01.gd --fixed-fps 60
 godot --headless --path . --script res://tests/stage_02.gd --fixed-fps 60
+godot --headless --path . --script res://tests/loading_screen.gd --max-fps 120
 ```
 
 O teste da Etapa 02 percorre as salas e instalações pelas entradas, verifica as transições nos dois sentidos, os limites da câmera e a colisão de parede. Desempenho e conforto do toque devem ser validados em aparelho físico.

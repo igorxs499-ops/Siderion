@@ -1,0 +1,171 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://ui/loading/loading_screen.gd" id="1"]
+[ext_resource type="Shader" path="res://ui/loading/orbit.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://art/loading/orbit.webp" id="3"]
+[ext_resource type="Texture2D" path="res://art/loading/stars.png" id="4"]
+[ext_resource type="Texture2D" path="res://art/loading/dust.png" id="5"]
+[ext_resource type="Texture2D" path="res://art/loading/wordmark.svg" id="6"]
+[ext_resource type="Texture2D" path="res://art/loading/courier.svg" id="7"]
+[ext_resource type="AudioStream" path="res://art/loading/ambient.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://art/loading/reveal.ogg" id="9"]
+
+[sub_resource type="ShaderMaterial" id="OrbitMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/star_map = ExtResource("4")
+shader_parameter/dust_map = ExtResource("5")
+shader_parameter/sky = 0.0
+shader_parameter/reveal = 0.0
+shader_parameter/orbit_time = 0.0
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.37, 0.42, 0.47, 0.46)
+
+[sub_resource type="StyleBoxFlat" id="Fill"]
+bg_color = Color(0.89, 0.78, 0.6, 1)
+
+[node name="LoadingScreen" type="Node"]
+script = ExtResource("1")
+target_scene = "res://earth/space_center.tscn"
+context_resources = PackedStringArray("res://earth/areas/headquarters.tscn")
+
+[node name="Canvas" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="Viewport" type="Control" parent="Canvas"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+clip_contents = true
+
+[node name="BlackBackdrop" type="ColorRect" parent="Canvas/Viewport"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Orbit" type="TextureRect" parent="Canvas/Viewport"]
+material = SubResource("OrbitMaterial")
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture_filter = 2
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Courier" type="TextureRect" parent="Canvas/Viewport"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_right = 65.0
+offset_bottom = 26.0
+texture_filter = 2
+mouse_filter = 2
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Wordmark" type="TextureRect" parent="Canvas/Viewport"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.48
+anchor_right = 0.5
+anchor_bottom = 0.48
+offset_left = -270.0
+offset_top = -46.0
+offset_right = 270.0
+offset_bottom = 46.0
+texture_filter = 2
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Readout" type="Control" parent="Canvas/Viewport"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -266.0
+offset_top = -119.0
+offset_right = 266.0
+offset_bottom = -38.0
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Canvas/Viewport/Readout"]
+layout_mode = 0
+anchor_right = 1.0
+offset_right = -62.0
+offset_bottom = 23.0
+theme_override_colors/font_color = Color(0.83, 0.88, 0.91, 1)
+theme_override_font_sizes/font_size = 16
+text = "Inicializando sistemas…"
+text_overrun_behavior = 3
+
+[node name="Percentage" type="Label" parent="Canvas/Viewport/Readout"]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -60.0
+offset_bottom = 23.0
+theme_override_colors/font_color = Color(0.91, 0.82, 0.69, 1)
+theme_override_font_sizes/font_size = 16
+text = "0%"
+horizontal_alignment = 2
+
+[node name="Line" type="ProgressBar" parent="Canvas/Viewport/Readout"]
+layout_mode = 0
+anchor_right = 1.0
+offset_top = 31.0
+offset_bottom = 33.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("Track")
+theme_override_styles/fill = SubResource("Fill")
+step = 0.0
+show_percentage = false
+
+[node name="Fact" type="Label" parent="Canvas/Viewport/Readout"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+anchor_right = 1.0
+offset_top = 42.0
+offset_bottom = 79.0
+theme_override_colors/font_color = Color(0.67, 0.74, 0.79, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="Retry" type="Button" parent="Canvas/Viewport/Readout"]
+visible = false
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -96.0
+offset_right = 96.0
+offset_top = -57.0
+offset_bottom = -12.0
+text = "Tentar novamente"
+
+[node name="Curtain" type="ColorRect" parent="Canvas/Viewport"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Ambient" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8")
+volume_db = -9.0
+
+[node name="Reveal" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9")
+volume_db = -10.0

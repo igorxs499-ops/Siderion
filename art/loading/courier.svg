@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="214" height="88" viewBox="0 0 214 88">
+<defs><linearGradient id="trail"><stop offset="0" stop-color="#a6cbe3" stop-opacity="0"/><stop offset="1" stop-color="#afdaef" stop-opacity=".78"/></linearGradient><linearGradient id="plate" x2="0" y2="1"><stop stop-color="#aebdc5"/><stop offset="1" stop-color="#465461"/></linearGradient></defs>
+<path d="M2 68L85 50L115 46L104 53Z" fill="url(#trail)" opacity=".78"/>
+<path d="M34 71L100 56L119 48L117 54Z" fill="url(#trail)" opacity=".65"/>
+<path d="M87 47L103 37L117 34L129 15L156 17L169 25L203 22L211 27L203 35L177 44L165 60L138 71L133 65L157 47L116 64L104 58L110 52L87 59Z" fill="#111d26" stroke="#32414e" stroke-width="2"/>
+<path d="M91 47L119 38L130 18L147 20L156 31L201 25L208 28L196 34L158 44L116 60L107 56L124 47L91 55Z" fill="url(#plate)"/>
+<path d="M132 22L144 23L153 32L139 35L125 37Z" fill="#627681"/>
+<path d="M157 33L185 29L192 30L172 37L158 39Z" fill="#263c4d"/>
+<path d="M168 33L181 31" stroke="#b5dce4" stroke-width="1.5"/>
+<path d="M154 45L177 37L164 56L140 68L144 61Z" fill="#566776"/>
+<path d="M115 53L131 45L141 44L124 55Z" fill="#dae2df"/>
+<path d="M87 53L108 47" stroke="#e0edf3" opacity=".78" stroke-width="2"/>
+<path d="M138 63L146 60" stroke="#caa683" stroke-width="2"/>
+</svg>
