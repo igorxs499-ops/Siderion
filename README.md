@@ -13,7 +13,7 @@ A arena da etapa anterior continua disponível em `world/training_ground.tscn`. 
 
 ## Abertura cinematográfica
 
-A cena `ui/loading/LoadingScreen.tscn` carrega o Centro Espacial e os recursos da recepção em segundo plano. A porcentagem agrega o progresso real informado pelo Godot para os dois pedidos e chega a 100% quando ambos estão prontos. A cena de destino entra na árvore assim que o carregamento conclui. O fade já começa nesse momento, então carregamentos rápidos exibem uma versão abreviada da abertura.
+A cena `ui/loading/LoadingScreen.tscn` carrega o Centro Espacial e os recursos da recepção em segundo plano. A porcentagem agrega o progresso real informado pelo Godot para os dois pedidos e chega a 100% quando ambos estão prontos. A revelação dura cerca de 2,8 segundos e mantém o letreiro legível antes do fade. Se a cena carregar mais rápido, a barra mostra 100% enquanto a abertura termina. Se demorar mais, a cena orbital continua animada até o destino ficar pronto.
 
 Para reutilizar a tela, configure **Target Scene** e **Context Resources** no Inspetor ou instancie a cena com **Auto Start** desativado e chame `begin(caminho_da_cena, recursos_de_contexto)` depois de adicioná-la à árvore. Use apenas as dependências necessárias para a área de chegada. Em caso de falha, a tela permanece aberta e permite tentar novamente.
 
@@ -21,7 +21,7 @@ Os recursos 2D estão em `art/loading/`. A arte orbital e o ícone adaptado fora
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.2.1) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.2.2) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

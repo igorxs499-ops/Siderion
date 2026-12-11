@@ -20,6 +20,7 @@ func _run() -> void:
 		"falha controlada sem troca de cena ou progresso falso"):
 		return
 
+	var started_at: int = Time.get_ticks_msec()
 	screen.begin(DESTINATION, CONTEXT)
 	var deadline: int = Time.get_ticks_msec() + 12000
 	var previous: float = 0.0
@@ -32,6 +33,10 @@ func _run() -> void:
 
 	if not _check(current_scene != null and current_scene.name == &"SpaceCenter"
 		and screen.real_progress == 1.0, "chegada automática ao Centro Espacial"):
+		return
+	var wordmark: TextureRect = screen.get_node("Canvas/Viewport/Wordmark") as TextureRect
+	if not _check(Time.get_ticks_msec() - started_at >= 2500
+		and wordmark.modulate.a >= 0.99, "abertura completa mesmo com o destino pronto rapidamente"):
 		return
 	var player: StagePlayer = current_scene.get_node("Area").get_child(0).get_node("Depth/Player") as StagePlayer
 	if not _check(player.position.is_equal_approx(Vector2(960, 917)),

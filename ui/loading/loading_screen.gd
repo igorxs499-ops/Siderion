@@ -2,6 +2,8 @@ class_name SiderionLoadingScreen
 extends Node
 ## Tela reutilizável. Uma instância carrega um destino e se libera após o fade.
 
+const LOGO_READ_TIME: float = 0.85
+
 const FACTS: PackedStringArray = [
 	"A luz do Sol leva cerca de 8 minutos para chegar à Terra.",
 	"A luz da estrela mais próxima do Sol leva mais de 4 anos para chegar aqui.",
@@ -94,6 +96,7 @@ func _start_intro() -> void:
 	_intro.tween_property(_logo, "modulate:a", 1.0, 1.15).from(0.0).set_delay(0.61).set_trans(Tween.TRANS_SINE)
 	_intro.tween_property(_ship, "modulate:a", 0.85, 1.3).from(0.0).set_delay(0.45)
 	_intro.tween_property(_panel, "modulate:a", 1.0, 0.5).from(0.0).set_delay(0.15)
+	_intro.chain().tween_interval(LOGO_READ_TIME)
 	var ambience: AudioStreamOggVorbis = _ambient.stream as AudioStreamOggVorbis
 	ambience.loop = true
 	_ambient.play()
@@ -159,9 +162,7 @@ func _poll_resources() -> void:
 		_leaving = true
 		_set_progress(1.0)
 		_status.text = "Destino pronto."
-		if _intro.is_running():
-			_intro.set_speed_scale(5.0)
-		_open_destination.call_deferred(scene)
+		_show_destination_after_intro(scene)
 
 
 func _set_progress(value: float) -> void:
@@ -191,6 +192,12 @@ func _retry() -> void:
 	begin(_scene_path, _context_paths)
 
 
+func _show_destination_after_intro(scene: PackedScene) -> void:
+	if _intro.is_running():
+		await _intro.finished
+	_open_destination.call_deferred(scene)
+
+
 func _open_destination(scene: PackedScene) -> void:
 	var tree: SceneTree = get_tree()
 	var previous: Node = tree.current_scene
@@ -207,7 +214,7 @@ func _open_destination(scene: PackedScene) -> void:
 	if previous != null and previous != self:
 		previous.queue_free()
 
-	# O destino inicia assim que está pronto. A cortina separa o quadro espacial da recepção.
+	# A cortina separa o quadro espacial da recepção.
 	var transition: Tween = create_tween().set_trans(Tween.TRANS_SINE)
 	transition.tween_property(_curtain, "modulate:a", 1.0, 0.36).set_ease(Tween.EASE_IN)
 	transition.tween_callback(_hide_artwork)
