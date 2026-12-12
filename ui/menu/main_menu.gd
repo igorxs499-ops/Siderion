@@ -9,12 +9,14 @@ const CONFIRM: AudioStream = preload("res://art/menu/confirm.wav")
 const BACK: AudioStream = preload("res://art/menu/back.wav")
 const PANEL: AudioStream = preload("res://art/menu/panel.wav")
 const JOURNEY_PATH: String = "res://ui/journey/NewJourneyMenu.tscn"
+const INTRO_PATH: String = "res://ui/intro/IntroCinematic.tscn"
 
 var _credits_display: SiderionCreditsMenu
 var _credits_fade: Tween
 var _play_display: SiderionPlayMenu
 var _play_fade: Tween
 var _journey: SiderionNewJourneyMenu
+var _intro: SiderionIntroCinematic
 var _journey_draft: SiderionJourneyDraft = SiderionJourneyDraft.new()
 var _settings_display: SiderionSettingsMenu
 var _settings_fade: Tween
@@ -176,7 +178,9 @@ func _activate_option(index: int) -> void:
 
 
 func _go_back() -> void:
-	if is_instance_valid(_journey):
+	if is_instance_valid(_intro):
+		_intro.request_skip()
+	elif is_instance_valid(_journey):
 		_journey.request_back()
 	elif is_instance_valid(_credits_display):
 		_credits_display.request_back()
@@ -288,7 +292,7 @@ func _open_play_menu() -> void:
 	_play_display = PLAY_MENU.instantiate() as SiderionPlayMenu
 	add_child(_play_display)
 	_play_display.closed.connect(_close_play_menu)
-	_play_display.new_journey_requested.connect(_open_journey)
+	_play_display.new_journey_requested.connect(_open_journey_intro)
 	_play(CONFIRM)
 	if bool(_preferences.read(&"reduce_motion")):
 		_hide_menu_under_play()
@@ -301,6 +305,33 @@ func _open_play_menu() -> void:
 func _hide_menu_under_play() -> void:
 	_background.hide()
 	_safe.hide()
+
+
+func _open_journey_intro() -> void:
+	if is_instance_valid(_intro) or is_instance_valid(_journey):
+		return
+	var scene: PackedScene = load(INTRO_PATH) as PackedScene
+	if scene == null or not scene.can_instantiate():
+		_open_journey()
+		return
+	_intro = scene.instantiate() as SiderionIntroCinematic
+	_intro.finished.connect(_start_journey_after_intro, CONNECT_ONE_SHOT)
+	_play_display.hide()
+	_play_display.set_process_input(false)
+	_play_display.set_process_unhandled_key_input(false)
+	_music.stream_paused = true
+	add_child(_intro)
+
+
+func _start_journey_after_intro() -> void:
+	_intro.queue_free()
+	_intro = null
+	_music.stream_paused = false
+	_open_journey()
+	if not is_instance_valid(_journey):
+		_play_display.show()
+		_play_display.set_process_input(true)
+		_play_display.set_process_unhandled_key_input(true)
 
 
 func _open_journey() -> void:

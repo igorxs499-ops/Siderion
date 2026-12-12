@@ -33,6 +33,8 @@ func _ready() -> void:
 	_contact = _image("ContactShadow", CONTACT)
 	_body = _image("BaseSprite", null)
 	_body.texture_filter = TEXTURE_FILTER_NEAREST
+	for id: StringName in SiderionCharacterModelDefinition.IDS:
+		_models[id] = SiderionCharacterModelDefinition.new(id)
 	_left = _arrow("TurnLeft", -1)
 	_right = _arrow("TurnRight", 1)
 	rotation_controller.turned.connect(_show_direction)
@@ -63,10 +65,8 @@ func _arrow(node_name: String, direction: int) -> Button:
 
 
 func show_model(id: StringName) -> void:
-	if not SiderionCharacterModelDefinition.IDS.has(id):
-		return
 	if not _models.has(id):
-		_models[id] = SiderionCharacterModelDefinition.new(id)
+		return
 	model_id = id
 	_show_direction(rotation_controller.direction)
 
@@ -100,6 +100,7 @@ func _layout() -> void:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
+	rotation_controller.advance_frame()
 	if not bool(_settings.read(&"reduce_motion")) and bool(_settings.read(&"background_motion")):
 		_glow_clock += delta
 	var muted: float = 0.44 if bool(_settings.read(&"reduce_lights")) else 0.76
@@ -156,7 +157,11 @@ func _end(point: Vector2, canceled: bool) -> void:
 	var arrow: Button = _arrow_started
 	_pointer = NONE
 	_arrow_started = null
-	if arrow != null and not canceled and arrow.get_global_rect().has_point(point) and point.distance_to(_origin) < 11.0:
+	if canceled:
+		rotation_controller.begin_drag()
+	elif arrow == null:
+		rotation_controller.drag_by(point.x - _last.x)
+	elif arrow.get_global_rect().has_point(point) and point.distance_to(_origin) < 11.0:
 		arrow.pressed.emit()
 	get_viewport().set_input_as_handled()
 
@@ -165,3 +170,4 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_VISIBILITY_CHANGED:
 		_pointer = NONE
 		_arrow_started = null
+		rotation_controller.begin_drag()

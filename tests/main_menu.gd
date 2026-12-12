@@ -130,9 +130,18 @@ func _run() -> void:
 	if not _check(play_menu.selected >= 1 and routes.is_empty(), "deslize seleciona sem ativação"):
 		return
 	_tap((cards.get_child(0) as Button).get_global_rect().get_center())
-	var journey: SiderionNewJourneyMenu = menu.get_node_or_null("NewJourneyMenu") as SiderionNewJourneyMenu
-	if not _check(is_instance_valid(journey) and not play_menu.visible and routes == [&"nova"] and not menu.has_node("IntroCinematic"),
-		"Nova Jornada abre somente Identidade"):
+	var intro: SiderionIntroCinematic = menu.get_node_or_null("IntroCinematic")
+	if not _check(is_instance_valid(intro) and not play_menu.visible and routes == [&"nova"]
+		and not menu.has_node("NewJourneyMenu"), "Nova Jornada abre a introdução antes da Identidade"):
+		return
+	await create_timer(0.33).timeout
+	var voice: AudioStreamPlayer = intro.get_node("Narration")
+	if not _check(voice.playing and intro.elapsed > 0.0, "cinemática avança com a narração"):
+		return
+	_tap((intro.get_node("Interface/Safe/Buttons/Skip") as Button).get_global_rect().get_center())
+	await create_timer(0.48).timeout
+	var journey: SiderionNewJourneyMenu = menu.get_node_or_null("NewJourneyMenu")
+	if not _check(is_instance_valid(journey) and not is_instance_valid(intro), "Pular abre Identidade e encerra a introdução"):
 		return
 	await create_timer(0.35).timeout
 	if not await _exercise_identity(journey) or not await _exercise_difficulty(journey):
@@ -143,8 +152,12 @@ func _run() -> void:
 		"VOLTAR de Identidade retorna ao menu Jogar"):
 		return
 	_tap((cards.get_child(0) as Button).get_global_rect().get_center())
+	intro = menu.get_node("IntroCinematic") as SiderionIntroCinematic
+	intro.elapsed = SiderionIntroCinematic.DURATION - 0.015
 	await create_timer(0.30).timeout
-	journey = menu.get_node("NewJourneyMenu") as SiderionNewJourneyMenu
+	journey = menu.get_node_or_null("NewJourneyMenu") as SiderionNewJourneyMenu
+	if not _check(is_instance_valid(journey) and not is_instance_valid(intro), "fim da timeline também abre Identidade"):
+		return
 	if not _check(journey.draft.given_name == "Ana-María" and journey.draft.country_name() == "São Tomé e Príncipe"
 		and journey.draft.submitted_identity[&"gender"] == "Feminino", "rascunho permanece na memória ao reabrir"):
 		return
@@ -171,7 +184,7 @@ func _run() -> void:
 	(menu.get_node("Sound") as AudioStreamPlayer).stop()
 	menu.queue_free()
 	await create_timer(0.11).timeout
-	print("Menu: abertura, gestos, Configurações, JOGAR, Créditos, Identidade, Dificuldade e retorno passaram.")
+	print("Menu: abertura, gestos, Configurações, JOGAR, Créditos, Identidade, Dificuldade, Aparência, introdução e retorno passaram.")
 	quit(0)
 
 
@@ -378,19 +391,28 @@ func _exercise_appearance(journey: SiderionNewJourneyMenu, identity: Dictionary[
 			return false
 		_tap(right.get_global_rect().get_center())
 	var p: Vector2 = body.get_global_rect().get_center()
+	var shown: Array[int] = []
+	preview.rotation_controller.turned.connect(func(index: int) -> void: shown.append(index))
 	_touch(3, p, true)
 	_drag(3, p - Vector2(70, 0))
 	_touch(3, p - Vector2(70, 0), false)
-	if not _check(preview.rotation_controller.direction == 6, "arrasto gira no sentido negativo"):
+	for frame: int in range(4):
+		await process_frame
+	if not _check(preview.rotation_controller.direction == 6 and shown == [7, 6],
+		"arrasto negativo apresenta as poses intermediárias"):
 		return false
 	_tap(female.get_global_rect().get_center())
 	if not _check(preview.rotation_controller.direction == 6 and preview.model_id == &"female",
 		"trocar o modelo conserva o ângulo"):
 		return false
+	shown.clear()
 	_touch(3, p, true)
 	_drag(3, p + Vector2(70, 0))
 	_touch(3, p + Vector2(70, 0), false)
-	if not _check(preview.rotation_controller.direction == 0, "arrasto também gira no sentido positivo"):
+	for frame: int in range(4):
+		await process_frame
+	if not _check(preview.rotation_controller.direction == 0 and shown == [7, 0],
+		"arrasto positivo passa de 315° a 0° com as duas poses"):
 		return false
 	_tap(ready.get_global_rect().get_center())
 	if not _check(journey.draft.confirmed_base_model == &"female" and journey.draft.submitted_identity == identity
