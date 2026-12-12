@@ -13,6 +13,7 @@ var _credits_display: SiderionCreditsMenu
 var _credits_fade: Tween
 var _play_display: SiderionPlayMenu
 var _play_fade: Tween
+var _intro: SiderionIntroCinematic
 var _settings_display: SiderionSettingsMenu
 var _settings_fade: Tween
 var _time: float = 0.0
@@ -173,7 +174,9 @@ func _activate_option(index: int) -> void:
 
 
 func _go_back() -> void:
-	if is_instance_valid(_credits_display):
+	if is_instance_valid(_intro):
+		_intro.request_skip()
+	elif is_instance_valid(_credits_display):
 		_credits_display.request_back()
 	elif is_instance_valid(_play_display):
 		_play_display.request_back()
@@ -283,6 +286,7 @@ func _open_play_menu() -> void:
 	_play_display = PLAY_MENU.instantiate() as SiderionPlayMenu
 	add_child(_play_display)
 	_play_display.closed.connect(_close_play_menu)
+	_play_display.new_journey_requested.connect(_open_intro)
 	_play(CONFIRM)
 	if bool(_preferences.read(&"reduce_motion")):
 		_hide_menu_under_play()
@@ -295,6 +299,30 @@ func _open_play_menu() -> void:
 func _hide_menu_under_play() -> void:
 	_background.hide()
 	_safe.hide()
+
+
+func _open_intro() -> void:
+	if is_instance_valid(_intro):
+		return
+	var scene: PackedScene = load("res://ui/intro/IntroCinematic.tscn") as PackedScene
+	_intro = scene.instantiate() as SiderionIntroCinematic
+	_intro.finished.connect(_close_intro)
+	_play_display.hide()
+	_play_display.set_process_input(false)
+	_play_display.set_process_unhandled_key_input(false)
+	_music.stream_paused = true
+	add_child(_intro)
+
+
+func _close_intro() -> void:
+	_intro.queue_free()
+	_intro = null
+	_play_display.show()
+	_play_display.set_process_input(true)
+	_play_display.set_process_unhandled_key_input(true)
+	_music.stream_paused = false
+	if not bool(_preferences.read(&"reduce_motion")):
+		create_tween().tween_property(_play_display, "modulate:a", 1.0, 0.36).from(0.0)
 
 
 func _close_play_menu() -> void:

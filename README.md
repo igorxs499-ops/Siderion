@@ -28,6 +28,12 @@ O fundo do menu principal é pixel art 2D e mantém o carrossel e a tipografia v
 
 A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos sobre um cenário 2D em pixel art com um astronauta diante das montanhas ao amanhecer. Navegue com deslize, setas ou roda do mouse. Toque em um cartão para emitir o sinal correspondente. As três telas de destino aguardam etapas próprias. **Voltar** retorna ao mesmo ponto do carrossel principal.
 
+## Introdução cinematográfica
+
+Em **Jogar → Nova Jornada**, a cena `ui/intro/IntroCinematic.tscn` apresenta os seis planos da introdução em cerca de 60 segundos. Use **Pausar**, **Retomar** ou **Pular**. No teclado, Espaço pausa e Escape pula. A trilha passa pelo barramento Música e pelos controles gerais do jogo.
+
+O fim da cena emite `finished` para a futura interface da jornada. Nesta entrega, a sequência termina de volta à tela Jogar. A cena também pode ser executada diretamente no editor. As artes e a trilha produzidas para a introdução estão em `art/intro/`, junto aos recursos reaproveitados das telas de carregamento, menu e créditos.
+
 ## Créditos
 
 A cena `ui/credits/CreditsMenu.tscn` apresenta cinco atribuições provisórias, editáveis em **Entries** no Inspetor. A lista avança lentamente e pode ser movida com o dedo, a roda do mouse ou as setas. O toque sobre os créditos pausa a rolagem automática. **Voltar** preserva a seleção do carrossel.
@@ -48,7 +54,7 @@ A tradução completa em inglês, salvamento automático, iluminação dinâmica
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.6) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.7) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

@@ -1,0 +1,247 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/intro/intro_cinematic.gd" id="Main"]
+[ext_resource type="Shader" path="res://ui/intro/plate.gdshader" id="Plate"]
+[ext_resource type="Script" path="res://ui/intro/solar_system.gd" id="Solar"]
+[ext_resource type="Texture2D" path="res://art/loading/stars.png" id="Stars"]
+[ext_resource type="Texture2D" path="res://art/loading/orbit_star.svg" id="Spark"]
+[ext_resource type="Texture2D" path="res://art/loading/orbit.webp" id="Earth"]
+[ext_resource type="Texture2D" path="res://art/intro/spiral.webp" id="Spiral"]
+[ext_resource type="Texture2D" path="res://art/credits/last_light.webp" id="Dawn"]
+[ext_resource type="Texture2D" path="res://art/credits/cloud_veil.png" id="Veil"]
+[ext_resource type="Texture2D" path="res://art/menu/brand_orbit.svg" id="Orbit"]
+[ext_resource type="Texture2D" path="res://art/loading/wordmark.svg" id="Wordmark"]
+[ext_resource type="FontFile" path="res://art/play/Copy-Italic.ttf" id="Font"]
+[ext_resource type="AudioStream" path="res://art/intro/score.ogg" id="Score"]
+
+[sub_resource type="ShaderMaterial" id="EarthMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("Plate")
+shader_parameter/clouds = ExtResource("Veil")
+shader_parameter/shot = 1.0
+
+[sub_resource type="ShaderMaterial" id="SpiralMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("Plate")
+shader_parameter/clouds = ExtResource("Veil")
+shader_parameter/shot = 3.0
+
+[sub_resource type="ShaderMaterial" id="DawnMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("Plate")
+shader_parameter/clouds = ExtResource("Veil")
+shader_parameter/shot = 4.0
+
+[sub_resource type="StyleBoxFlat" id="Rest"]
+bg_color = Color(0.027, 0.039, 0.059, 0.78)
+border_color = Color(0.60, 0.59, 0.54, 0.57)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+bg_color = Color(0.13, 0.16, 0.21, 0.96)
+border_color = Color(0.93, 0.82, 0.64, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="Theme" id="ActionTheme"]
+default_font = ExtResource("Font")
+Button/colors/font_color = Color(0.94, 0.91, 0.86, 1)
+Button/colors/font_hover_color = Color(1, 0.96, 0.87, 1)
+Button/styles/normal = SubResource("Rest")
+Button/styles/hover = SubResource("Focus")
+Button/styles/pressed = SubResource("Focus")
+Button/styles/focus = SubResource("Focus")
+
+[node name="IntroCinematic" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("Main")
+
+[node name="Black" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Stars" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+offset_left = -11.0
+offset_top = -9.0
+offset_right = 11.0
+offset_bottom = 9.0
+texture = ExtResource("Stars")
+expand_mode = 1
+stretch_mode = 6
+texture_filter = 1
+
+[node name="Earth" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("EarthMaterial")
+texture = ExtResource("Earth")
+texture_filter = 1
+expand_mode = 1
+
+[node name="Solar" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture_filter = 1
+script = ExtResource("Solar")
+
+[node name="Spiral" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("SpiralMaterial")
+texture = ExtResource("Spiral")
+texture_filter = 1
+expand_mode = 1
+
+[node name="Dawn" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("DawnMaterial")
+texture = ExtResource("Dawn")
+texture_filter = 1
+expand_mode = 1
+
+[node name="Spark" type="TextureRect" parent="."]
+anchor_left = 0.53
+anchor_right = 0.53
+anchor_top = 0.43
+anchor_bottom = 0.43
+offset_left = -18.0
+offset_right = 18.0
+offset_top = -18.0
+offset_bottom = 18.0
+mouse_filter = 2
+texture = ExtResource("Spark")
+expand_mode = 1
+
+
+[node name="Darkness" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Interface" type="CanvasLayer" parent="."]
+layer = 9
+
+[node name="Safe" type="Control" parent="Interface"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="Interface/Safe"]
+anchor_left = 0.15
+anchor_right = 0.85
+anchor_top = 0.79
+anchor_bottom = 0.86
+grow_vertical = 0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("Font")
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.98)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Logo" type="Control" parent="Interface/Safe"]
+anchor_left = 0.50
+anchor_right = 0.50
+anchor_top = 0.44
+anchor_bottom = 0.44
+offset_left = -229.0
+offset_right = 229.0
+offset_top = -98.0
+offset_bottom = 98.0
+mouse_filter = 2
+
+[node name="Orbit" type="TextureRect" parent="Interface/Safe/Logo"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("Orbit")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 2
+
+[node name="Wordmark" type="TextureRect" parent="Interface/Safe/Logo"]
+anchor_right = 1.0
+anchor_top = 0.32
+anchor_bottom = 0.71
+offset_left = 30.0
+offset_right = -30.0
+mouse_filter = 2
+texture_filter = 2
+texture = ExtResource("Wordmark")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Motto" type="Label" parent="Interface/Safe"]
+anchor_left = 0.14
+anchor_right = 0.86
+anchor_top = 0.65
+anchor_bottom = 0.73
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("Font")
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "O infinito é apenas o começo."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Interface/Safe"]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -285.0
+offset_right = -20.0
+offset_top = -79.0
+offset_bottom = -20.0
+mouse_filter = 2
+alignment = 2
+theme = SubResource("ActionTheme")
+theme_override_constants/separation = 9
+
+[node name="Pause" type="Button" parent="Interface/Safe/Buttons"]
+layout_mode = 2
+text = "PAUSAR"
+
+[node name="Skip" type="Button" parent="Interface/Safe/Buttons"]
+layout_mode = 2
+text = "PULAR"
+
+[node name="Curtain" type="ColorRect" parent="Interface"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+color = Color(0, 0, 0, 1)
+
+[node name="Score" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Score")
+bus = &"Music"

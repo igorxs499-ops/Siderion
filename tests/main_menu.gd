@@ -127,7 +127,24 @@ func _run() -> void:
 	await create_timer(0.36).timeout
 	if not _check(play_menu.selected >= 1 and routes.is_empty(), "deslize seleciona sem ativação"):
 		return
-	for i: int in range(cards.get_child_count()):
+	_tap((cards.get_child(0) as Button).get_global_rect().get_center())
+	var intro: SiderionIntroCinematic = menu.get_node_or_null("IntroCinematic") as SiderionIntroCinematic
+	if not _check(is_instance_valid(intro) and not play_menu.visible and routes == [&"nova"],
+		"Nova Jornada abre a introdução sob demanda"):
+		return
+	await process_frame
+	await process_frame
+	var pause: Button = intro.get_node("Interface/Safe/Buttons/Pause")
+	_tap(pause.get_global_rect().get_center())
+	if not _check(intro.paused, "toque em PAUSAR interrompe a introdução"):
+		return
+	var skip: Button = intro.get_node("Interface/Safe/Buttons/Skip")
+	_tap(skip.get_global_rect().get_center())
+	await create_timer(0.75).timeout
+	if not _check(not is_instance_valid(intro) and play_menu.visible and play_menu.selected == 0,
+		"PULAR retorna ao menu Jogar com a seleção preservada"):
+		return
+	for i: int in range(1, cards.get_child_count()):
 		_tap((cards.get_child(i) as Button).get_global_rect().get_center())
 	if not _check(routes == [&"nova", &"carregar", &"campanha"] and current_scene == menu,
 		"toque emite os três sinais para as próximas etapas sem trocar a cena"):
