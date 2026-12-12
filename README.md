@@ -48,7 +48,7 @@ A tradução completa em inglês, salvamento automático, iluminação dinâmica
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.4) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.5) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

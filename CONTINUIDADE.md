@@ -4,7 +4,7 @@ O repositório canônico é [igorxs499-ops/Siderion](https://github.com/igorxs49
 
 ## Estado atual
 
-A `main` contém a revisão que removeu o cenário do Centro Espacial e deixou três opções no carrossel. O último APK publicado é da entrega de Créditos `v0.3.4`. [APK e capturas da entrega anterior](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.4)
+A entrega `v0.3.5` remove o cenário do Centro Espacial e deixa três opções no carrossel. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.5)
 
 - Projeto Godot completo na raiz (`project.godot`). Use Godot 4.7, GDScript tipado, Compatibility, Android horizontal, 2D e modo offline.
 - A abertura orbital em `ui/loading/LoadingScreen.tscn` leva ao menu principal. A entrada **JOGAR** abre `ui/play/PlayMenu.tscn` e **VOLTAR** preserva a seleção do carrossel. Configurações usa `ui/settings/SettingsMenu.tscn`.
