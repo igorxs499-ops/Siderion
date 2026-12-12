@@ -22,6 +22,14 @@ func _run() -> void:
 	var menu: SiderionMainMenu = current_scene as SiderionMainMenu
 	if not _check(not menu.has_node("Courier"), "menu principal sem a camada da nave"):
 		return
+	var first_intro: SiderionIntroCinematic = menu.get_node_or_null("IntroCinematic") as SiderionIntroCinematic
+	if is_instance_valid(first_intro):
+		var first_skip: Button = first_intro.get_node("Interface/Safe/Buttons/Skip")
+		_tap(first_skip.get_global_rect().get_center())
+		await create_timer(0.75).timeout
+		if not _check(not is_instance_valid(first_intro) and FileAccess.file_exists(SiderionMainMenu.INTRO_SEEN_PATH),
+			"pular a introdução inicial libera o menu e registra a primeira exibição"):
+			return
 	var carousel: SiderionCarousel = menu.get_node("SafeArea/Carousel")
 	var sheet: Control = menu.get_node("SafeArea/Sheet")
 	var center: Vector2 = carousel.global_position + Vector2(120, SiderionCarousel.CENTER_Y)
@@ -134,9 +142,23 @@ func _run() -> void:
 		return
 	await process_frame
 	await process_frame
+	intro.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var before_suspend: float = intro.elapsed
+	intro.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	await create_timer(0.15).timeout
+	if not _check(intro.elapsed == before_suspend, "intro congela com o aplicativo em segundo plano"):
+		return
+	intro.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	await create_timer(0.15).timeout
+	if not _check(intro.elapsed > before_suspend and not intro.paused, "perda de foco não impede a retomada"):
+		return
 	var pause: Button = intro.get_node("Interface/Safe/Buttons/Pause")
 	_tap(pause.get_global_rect().get_center())
 	if not _check(intro.paused, "toque em PAUSAR interrompe a introdução"):
+		return
+	intro.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	intro.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	if not _check(intro.paused, "retomar o aplicativo preserva a pausa escolhida pelo jogador"):
 		return
 	var skip: Button = intro.get_node("Interface/Safe/Buttons/Skip")
 	_tap(skip.get_global_rect().get_center())

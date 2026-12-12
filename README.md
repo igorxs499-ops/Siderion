@@ -1,6 +1,6 @@
 # SIDÉRION
 
-A abertura leva ao menu principal. **Jogar** abre a tela oficial com três opções de expedição. O projeto usa Godot 4.7, GDScript tipado, renderizador Compatibility e arte 2D em três quartos. O alvo Android é horizontal e funciona offline.
+A abertura exibe a introdução cinematográfica uma vez, antes do menu principal. **Jogar** abre a tela oficial com três opções de expedição. O projeto usa Godot 4.7, GDScript tipado, renderizador Compatibility e arte 2D em três quartos. O alvo Android é horizontal e funciona offline.
 
 ## Executar
 
@@ -30,9 +30,9 @@ A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos sobre um cenário 2D
 
 ## Introdução cinematográfica
 
-Em **Jogar → Nova Jornada**, a cena `ui/intro/IntroCinematic.tscn` apresenta os seis planos da introdução em cerca de 60 segundos. Use **Pausar**, **Retomar** ou **Pular**. No teclado, Espaço pausa e Escape pula. A trilha passa pelo barramento Música e pelos controles gerais do jogo.
+A cena `ui/intro/IntroCinematic.tscn` apresenta seis planos em cerca de 60 segundos. Ela é exibida após o carregamento quando a primeira exibição ainda está pendente. Completar ou pular a introdução libera o menu principal e grava `user://intro_seen.cfg`. Depois, **Jogar → Nova Jornada** permite revê-la. Use **Pausar**, **Retomar** ou **Pular**. No teclado, Espaço pausa e Escape pula. A trilha passa pelo barramento Música e pelos controles gerais do jogo.
 
-O fim da cena emite `finished` para a futura interface da jornada. Nesta entrega, a sequência termina de volta à tela Jogar. A cena também pode ser executada diretamente no editor. As artes e a trilha produzidas para a introdução estão em `art/intro/`, junto aos recursos reaproveitados das telas de carregamento, menu e créditos.
+O fim da cena emite `finished` para a futura interface da jornada. Quando aberta por **Nova Jornada**, a introdução retorna à tela Jogar. A cena também pode ser executada diretamente no editor. As artes e a trilha produzidas para a introdução estão em `art/intro/`, com recursos reaproveitados das telas de carregamento, menu e créditos.
 
 ## Créditos
 
@@ -54,7 +54,7 @@ A tradução completa em inglês, salvamento automático, iluminação dinâmica
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.7) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.8) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

@@ -21,6 +21,7 @@ var elapsed: float = 0.0
 var shot: int = 0
 var paused: bool = false
 var _ending: bool = false
+var _suspended: bool = false
 var _finger: int = NO_FINGER
 var _pressed_button: Button
 var _press_at: Vector2
@@ -56,7 +57,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if paused or _ending:
+	if paused or _suspended or _ending:
 		return
 	elapsed = minf(elapsed + delta, DURATION)
 	_apply_frame()
@@ -195,18 +196,24 @@ func _input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT) \
-		and is_node_ready() and not paused and not _ending:
+	if not is_node_ready() or _ending:
+		return
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_finger = NO_FINGER
 		_pressed_button = null
-		toggle_pause()
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_suspended = true
+		_score.stream_paused = true
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		_suspended = false
+		_score.stream_paused = paused
 
 
 func toggle_pause() -> void:
 	if _ending:
 		return
 	paused = not paused
-	_score.stream_paused = paused
+	_score.stream_paused = paused or _suspended
 	_pause.text = "RETOMAR" if paused else "PAUSAR"
 
 
