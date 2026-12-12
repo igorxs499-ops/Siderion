@@ -2,12 +2,15 @@ class_name SiderionMainMenu
 extends Control
 
 const SETTINGS_MENU: PackedScene = preload("res://ui/settings/SettingsMenu.tscn")
+const CREDITS_MENU: PackedScene = preload("res://ui/credits/CreditsMenu.tscn")
 const PLAY_MENU: PackedScene = preload("res://ui/play/PlayMenu.tscn")
 const SELECT: AudioStream = preload("res://art/menu/select.wav")
 const CONFIRM: AudioStream = preload("res://art/menu/confirm.wav")
 const BACK: AudioStream = preload("res://art/menu/back.wav")
 const PANEL: AudioStream = preload("res://art/menu/panel.wav")
 
+var _credits_display: SiderionCreditsMenu
+var _credits_fade: Tween
 var _play_display: SiderionPlayMenu
 var _play_fade: Tween
 var _settings_display: SiderionSettingsMenu
@@ -64,7 +67,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if is_instance_valid(_settings_display) or is_instance_valid(_play_display):
+	if is_instance_valid(_settings_display) or is_instance_valid(_play_display) or is_instance_valid(_credits_display):
 		return
 	if bool(_preferences.read(&"reduce_motion")) or not bool(_preferences.read(&"background_motion")):
 		delta = 0.0
@@ -84,7 +87,7 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not _launching and not is_instance_valid(_settings_display) and not is_instance_valid(_play_display) and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+	if not _launching and not is_instance_valid(_settings_display) and not is_instance_valid(_play_display) and not is_instance_valid(_credits_display) and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
 		_go_back()
 		get_viewport().set_input_as_handled()
 
@@ -163,7 +166,7 @@ func _selection_changed(index: int) -> void:
 
 
 func _activate_option(index: int) -> void:
-	if _launching or not _panel_name.is_empty() or is_instance_valid(_play_display) or is_instance_valid(_settings_display):
+	if _launching or not _panel_name.is_empty() or is_instance_valid(_play_display) or is_instance_valid(_settings_display) or is_instance_valid(_credits_display):
 		return
 	match index:
 		0: # Não existe um salvamento válido nesta etapa do projeto.
@@ -173,14 +176,15 @@ func _activate_option(index: int) -> void:
 		2:
 			_open_settings()
 		3:
-			_open_panel(&"credits", "Créditos",
-				"SIDÉRION\nDesenvolvimento e produção visual: projeto SIDÉRION e Codex.\nArte orbital e trilha ambiente produzidas para o jogo.\nMotor: Godot 4.7. Tipografia: Liberation Serif.")
+			_open_credits()
 		4:
 			_go_back()
 
 
 func _go_back() -> void:
-	if is_instance_valid(_play_display):
+	if is_instance_valid(_credits_display):
+		_credits_display.request_back()
+	elif is_instance_valid(_play_display):
 		_play_display.request_back()
 	elif is_instance_valid(_settings_display):
 		_settings_display.request_back()
@@ -249,6 +253,42 @@ func _accept_panel() -> void:
 	match _panel_name:
 		&"exit":
 			_quit_game()
+
+
+func _open_credits() -> void:
+	_car.active = false
+	_credits_display = CREDITS_MENU.instantiate() as SiderionCreditsMenu
+	add_child(_credits_display)
+	_credits_display.closed.connect(_close_credits)
+	_play(PANEL)
+	if bool(_preferences.read(&"reduce_motion")):
+		_hide_menu_under_credits()
+	else:
+		_credits_fade = create_tween().set_trans(Tween.TRANS_SINE)
+		_credits_fade.tween_property(_credits_display, "modulate:a", 1.0, 0.29).from(0.0)
+		_credits_fade.tween_callback(_hide_menu_under_credits)
+
+
+func _hide_menu_under_credits() -> void:
+	_background.hide()
+	_courier.hide()
+	_safe.hide()
+
+
+func _close_credits() -> void:
+	if _credits_fade != null:
+		_credits_fade.kill()
+	_background.show()
+	_courier.show()
+	_safe.show()
+	_play(BACK)
+	if not bool(_preferences.read(&"reduce_motion")):
+		var fade: Tween = create_tween().set_trans(Tween.TRANS_SINE)
+		fade.tween_property(_credits_display, "modulate:a", 0.0, 0.24)
+		await fade.finished
+	_credits_display.queue_free()
+	_credits_display = null
+	_car.active = true
 
 
 func _open_play_menu() -> void:

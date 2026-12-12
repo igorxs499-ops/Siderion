@@ -23,13 +23,19 @@ Os recursos 2D estão em `art/loading/`. A arte orbital e o ícone adaptado fora
 
 Navegue com um deslize vertical, a roda do mouse ou as setas do teclado. Um toque em outra opção a traz para o centro. Toque na opção central ou pressione Enter para abrir. **Continuar** aparece desabilitado enquanto SIDÉRION não possui um sistema de salvamento.
 
-**Configurações** abre a cena independente com cinco categorias. O contorno dourado segue a categoria ativa e a nave desaparece no trecho da órbita atrás da Terra. O menu principal inclui créditos e confirmação de saída.
+**Configurações** abre a cena independente com cinco categorias. O contorno dourado segue a categoria ativa e a nave desaparece no trecho da órbita atrás da Terra. **Créditos** e **Sair** estão disponíveis no mesmo carrossel.
 
 O fundo do menu principal é pixel art 2D e mantém o carrossel e a tipografia vetoriais. O sprite da nave é uma camada independente. A trilha e os efeitos de navegação foram sintetizados. A licença da fonte Liberation Serif acompanha os arquivos em `art/menu/`.
 
 ## Tela Jogar
 
 A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos e um cenário 2D em pixel art. Navegue com deslize, setas ou roda do mouse. Toque em um cartão para emitir o sinal correspondente. As três telas de destino aguardam etapas próprias. **Voltar** retorna ao mesmo ponto do carrossel principal.
+
+## Créditos
+
+A cena `ui/credits/CreditsMenu.tscn` apresenta cinco atribuições provisórias, editáveis em **Entries** no Inspetor. A lista avança lentamente e pode ser movida com o dedo, a roda do mouse ou as setas. O toque sobre os créditos pausa a rolagem automática. **Voltar** preserva a seleção do carrossel.
+
+O cenário 2D em pixel art, a textura de nuvens e os ornamentos estão em `art/credits/`. A cena respeita as preferências de redução de movimento e de iluminação dos menus.
 
 ## Configurações
 
@@ -45,7 +51,7 @@ A tradução completa em inglês, salvamento automático, iluminação dinâmica
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.3) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.4) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

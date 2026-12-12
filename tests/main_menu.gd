@@ -51,11 +51,36 @@ func _run() -> void:
 	await create_timer(0.42).timeout
 	_key(KEY_ENTER)
 	await create_timer(0.33).timeout
-	if not _check(sheet.visible and menu.get_node("SafeArea/Sheet/Content/Title").text == "Créditos",
-		"roda e teclado abrem Créditos"):
+	var credits: SiderionCreditsMenu = menu.get_node_or_null("CreditsMenu") as SiderionCreditsMenu
+	if not _check(is_instance_valid(credits) and credits.entries.size() == 5,
+		"roda e teclado abrem a cena oficial de Créditos"):
 		return
-	_key(KEY_ESCAPE)
+	for entry: SiderionCreditEntry in credits.entries:
+		if not _check(entry.attribution == "IGORSTA", "crédito mantém as atribuições solicitadas"):
+			return
+	var credit_scroll: Control = credits.get_node("Safe/Scroll")
+	var point: Vector2 = credit_scroll.get_global_rect().get_center()
+	var title: Label = credits.get_node("Safe/Header/Title")
+	var title_position: Vector2 = title.global_position
+	_touch(2, point, true)
+	await create_timer(2.20).timeout
+	if not _check(credits.scroll_offset == 0.0, "rolagem automática fica pausada enquanto toca"):
+		return
+	_drag(2, point - Vector2(0, 80))
+	_touch(2, point - Vector2(0, 80), false)
+	if not _check(credits.scroll_offset >= 78.0 and title.global_position == title_position,
+		"rolagem manual move os nomes e mantém o título fixo"):
+		return
+	var at_release: float = credits.scroll_offset
+	await create_timer(1.91).timeout
+	if not _check(credits.scroll_offset > at_release, "rolagem automática retoma após soltar"):
+		return
+	var credits_back: Button = credits.get_node("Safe/Back")
+	_tap(credits_back.get_global_rect().get_center())
 	await create_timer(0.35).timeout
+	if not _check(not is_instance_valid(credits) and carousel.selected == 3,
+		"VOLTAR dos Créditos preserva a seleção do menu"):
+		return
 	_key(KEY_ESCAPE)
 	await create_timer(0.35).timeout
 	if not _check(sheet.visible and menu.get_node("SafeArea/Sheet/Content/Title").text == "Sair de SIDÉRION",
@@ -115,7 +140,7 @@ func _run() -> void:
 	(menu.get_node("Sound") as AudioStreamPlayer).stop()
 	menu.queue_free()
 	await create_timer(0.11).timeout
-	print("Menu: abertura, gestos, Configurações, JOGAR, sinais futuros e retorno passaram.")
+	print("Menu: abertura, gestos, Configurações, JOGAR, Créditos e retorno passaram.")
 	quit(0)
 
 

@@ -4,10 +4,11 @@ O repositório canônico é [igorxs499-ops/Siderion](https://github.com/igorxs49
 
 ## Estado atual
 
-Entrega `v0.3.3`: tela Jogar e fundo do menu principal em pixel art. [APK e capturas](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.3).
+A entrega `v0.3.4` adiciona a tela oficial de Créditos e atualiza o ícone do APK. [APK e capturas](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.4).
 
 - Projeto Godot completo na raiz (`project.godot`). Use Godot 4.7, GDScript tipado, Compatibility, Android horizontal, 2D e modo offline.
 - A abertura orbital em `ui/loading/LoadingScreen.tscn` leva ao menu principal. A entrada **JOGAR** abre `ui/play/PlayMenu.tscn` e **VOLTAR** preserva a seleção do carrossel. Configurações usa `ui/settings/SettingsMenu.tscn`.
+- **CRÉDITOS** abre `ui/credits/CreditsMenu.tscn`. Os cinco itens provisórios são editáveis na própria cena. As animações ambientais usam recursos de `art/credits/` e respeitam a redução de movimento configurada pelo jogador.
 - Os cartões de Jogar emitem `new_journey_requested`, `load_journey_requested` e `campaign_selection_requested`. As interfaces de destino aguardam instruções do proprietário. Continuar segue indisponível enquanto não existir salvamento de partidas.
 - `world/empty_gameplay.tscn` guarda o fundo cinza com a câmera anterior. `earth/space_center.tscn` e `world/training_ground.tscn` podem ser executadas separadamente no editor.
 

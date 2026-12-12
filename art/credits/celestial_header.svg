@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="363" height="112" viewBox="0 0 363 112">
+<defs>
+<linearGradient id="crescent" x1=".14" y1="1" x2=".72" y2="0"><stop stop-color="#b18d69" stop-opacity=".05"/><stop offset=".31" stop-color="#eddbc8"/><stop offset=".53" stop-color="#ad9a88" stop-opacity=".45"/><stop offset=".77" stop-color="#faf3e5"/><stop offset="1" stop-color="#a69378" stop-opacity=".19"/></linearGradient>
+<linearGradient id="wire"><stop stop-color="#8d7d68" stop-opacity="0"/><stop offset=".33" stop-color="#dcc0a2" stop-opacity=".71"/><stop offset=".50" stop-color="#f2e3cf"/><stop offset=".69" stop-color="#dcc0a2" stop-opacity=".68"/><stop offset="1" stop-color="#827365" stop-opacity="0"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#fff4df" stop-opacity=".28"/><stop offset="1" stop-color="#f4dfba" stop-opacity="0"/></radialGradient>
+</defs>
+<path d="M138 87c27 35 75 15 96-18 16-25 10-53-13-63-10-5-22-5-33-2 11-5 26-6 38-1 28 12 34 43 17 69-24 38-76 54-105 15Z" fill="url(#crescent)"/>
+<path d="M10 79h154m35 0h154" stroke="url(#wire)" stroke-width="0.9" fill="none"/>
+<circle cx="181" cy="19" r="16" fill="url(#halo)"/>
+<path d="M181 5l1.3 10.8L194 19l-11.7 2.7L181 34l-1.3-12.3L168 19l11.7-3.2Z" fill="#f6eddd"/>
+<path d="M181 69l1.9 7.1 6.6 2.9-6.6 2.9L181 89l-1.8-7.1-6.7-2.9 6.7-2.9z" fill="#f8ecdb"/>
+<path d="m164 77 4 2-4 2-2-2zm35 0 2 2-2 2-4-2z" fill="#d5c2ab"/>
+</svg>
