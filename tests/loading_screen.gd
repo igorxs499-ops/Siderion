@@ -1,8 +1,8 @@
 extends SceneTree
 
 const SCREEN: PackedScene = preload("res://ui/loading/LoadingScreen.tscn")
-const DESTINATION: String = "res://earth/space_center.tscn"
-const CONTEXT: PackedStringArray = ["res://earth/areas/headquarters.tscn"]
+const DESTINATION: String = "res://world/empty_gameplay.tscn"
+const CONTEXT: PackedStringArray = ["res://art/loading/stars.png"]
 
 
 func _initialize() -> void:
@@ -44,17 +44,17 @@ func _run() -> void:
 		if elapsed >= 4.1 and elapsed <= 4.6 and orbit.fraction >= 0.42 and orbit.fraction <= 0.58:
 			saw_midpoint = true
 
-	if not _check(current_scene != null and current_scene.name == &"SpaceCenter"
-		and screen.real_progress == 1.0, "chegada automática ao Centro Espacial"):
+	if not _check(current_scene != null and current_scene.scene_file_path == DESTINATION
+		and screen.real_progress == 1.0, "chegada automática à cena cinza"):
 		return
 	var wordmark: TextureRect = screen.get_node("Canvas/Viewport/Wordmark") as TextureRect
 	if not _check(saw_midpoint and orbit.fraction == 1.0 and percentage.text == "100%"
 		and Time.get_ticks_msec() - started_at >= 8000 and wordmark.modulate.a >= 0.99,
 		"órbita passa pelo meio e chega a 100% em cerca de oito segundos"):
 		return
-	var player: StagePlayer = current_scene.get_node("Area").get_child(0).get_node("Depth/Player") as StagePlayer
-	if not _check(player.position.is_equal_approx(Vector2(960, 917)),
-		"chegada à recepção sem alteração da cena de destino"):
+	var camera: Camera2D = current_scene.get_node("Camera") as Camera2D
+	if not _check(camera.position.is_equal_approx(Vector2(960, 917)),
+		"cena de destino mantém a posição da câmera"):
 		return
 
 	await create_timer(0.88).timeout

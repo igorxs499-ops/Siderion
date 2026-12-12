@@ -162,19 +162,6 @@ offset_left = 56.0
 offset_right = 426.0
 script = ExtResource("9")
 
-[node name="Availability" type="Label" parent="SafeArea"]
-visible = false
-layout_mode = 0
-anchor_top = 0.91
-anchor_bottom = 0.91
-offset_left = 110.0
-offset_top = 7.0
-offset_right = 365.0
-offset_bottom = 32.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 14
-text = "Nenhuma jornada salva"
-
 [node name="Version" type="Label" parent="SafeArea"]
 layout_mode = 0
 anchor_left = 1.0

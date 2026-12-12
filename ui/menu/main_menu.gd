@@ -31,7 +31,6 @@ var _modal_pointer: int = -1
 @onready var _safe: Control = $SafeArea
 @onready var _brand: Control = $SafeArea/Brand
 @onready var _car: SiderionCarousel = $SafeArea/Carousel
-@onready var _hint: Label = $SafeArea/Availability
 @onready var _version: Label = $SafeArea/Version
 @onready var _modal: Control = $Modal
 @onready var _sheet: PanelContainer = $SafeArea/Sheet
@@ -72,7 +71,7 @@ func _process(delta: float) -> void:
 	if bool(_preferences.read(&"reduce_motion")) or not bool(_preferences.read(&"background_motion")):
 		delta = 0.0
 	_time += delta
-	_parallax = lerpf(_parallax, (_car.offset - 1.0) / 3.0, 1.0 - exp(-delta * 2.4))
+	_parallax = lerpf(_parallax, _car.offset / 3.0, 1.0 - exp(-delta * 2.4))
 	_material.set_shader_parameter("orbit_time", _time)
 	_material.set_shader_parameter("steering", Vector2(0.40, 1.0) * _parallax)
 	_courier.position = Vector2(size.x * (0.79 - 0.021 * sin(_time * 0.094)),
@@ -157,8 +156,7 @@ func _apply_safe_area() -> void:
 	_safe.offset_bottom = -inset.w
 
 
-func _selection_changed(index: int) -> void:
-	_hint.visible = index == 0 and _panel_name.is_empty()
+func _selection_changed(_index: int) -> void:
 	var now: int = Time.get_ticks_msec()
 	if now - _last_select_ms > 115:
 		_play(SELECT)
@@ -169,16 +167,12 @@ func _activate_option(index: int) -> void:
 	if _launching or not _panel_name.is_empty() or is_instance_valid(_play_display) or is_instance_valid(_settings_display) or is_instance_valid(_credits_display):
 		return
 	match index:
-		0: # Não existe um salvamento válido nesta etapa do projeto.
-			_hint.show()
-		1:
+		SiderionCarousel.Option.PLAY:
 			_open_play_menu()
-		2:
+		SiderionCarousel.Option.SETTINGS:
 			_open_settings()
-		3:
+		SiderionCarousel.Option.CREDITS:
 			_open_credits()
-		4:
-			_go_back()
 
 
 func _go_back() -> void:
@@ -199,7 +193,6 @@ func _open_panel(id: StringName, heading: String, body: String, action: String =
 		_panel_tween.kill()
 	_panel_name = id
 	_car.active = false
-	_hint.hide()
 	_title.text = heading
 	_copy.text = body
 	_accept.visible = not action.is_empty()
@@ -244,7 +237,6 @@ func _restore_carousel() -> void:
 	_modal.hide()
 	_sheet.hide()
 	_car.active = true
-	_hint.visible = _car.selected == 0
 
 
 func _accept_panel() -> void:

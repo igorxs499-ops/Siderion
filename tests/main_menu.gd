@@ -21,7 +21,11 @@ func _run() -> void:
 	var carousel: SiderionCarousel = menu.get_node("SafeArea/Carousel")
 	var sheet: Control = menu.get_node("SafeArea/Sheet")
 	var center: Vector2 = carousel.global_position + Vector2(120, SiderionCarousel.CENTER_Y)
-	if not _check(carousel.selected == 1, "JOGAR é a seleção inicial"):
+	var titles: PackedStringArray = []
+	for label: Label in carousel.get_children():
+		titles.append(label.text)
+	if not _check(titles == PackedStringArray(["JOGAR", "CONFIGURAÇÕES", "CRÉDITOS"])
+		and carousel.selected == SiderionCarousel.Option.PLAY, "menu contém três opções e inicia em JOGAR"):
 		return
 
 	_touch(2, center, true)
@@ -30,12 +34,12 @@ func _run() -> void:
 	_drag(2, center - Vector2(0, 102))
 	_touch(2, center - Vector2(0, 102), false)
 	await create_timer(0.55).timeout
-	if not _check(carousel.selected >= 3 and not sheet.visible, "arrasto tem inércia e não ativa opção"):
+	if not _check(carousel.selected == SiderionCarousel.Option.CREDITS and carousel.active and not sheet.visible,
+		"arrasto chega à última opção sem ativá-la"):
 		return
 
-	while carousel.selected > 2:
-		_key(KEY_UP)
-		await create_timer(0.38).timeout
+	_key(KEY_UP)
+	await create_timer(0.38).timeout
 	_tap(center)
 	await create_timer(0.40).timeout
 	var settings: SiderionSettingsMenu = menu.get_node_or_null("SettingsMenu") as SiderionSettingsMenu
@@ -43,7 +47,7 @@ func _run() -> void:
 		return
 	_key(KEY_ESCAPE)
 	await create_timer(0.40).timeout
-	if not _check(not is_instance_valid(settings) and carousel.selected == 2,
+	if not _check(not is_instance_valid(settings) and carousel.selected == SiderionCarousel.Option.SETTINGS,
 		"voltar das configurações preserva a seleção do carrossel"):
 		return
 
@@ -78,13 +82,17 @@ func _run() -> void:
 	var credits_back: Button = credits.get_node("Safe/Back")
 	_tap(credits_back.get_global_rect().get_center())
 	await create_timer(0.35).timeout
-	if not _check(not is_instance_valid(credits) and carousel.selected == 3,
+	if not _check(not is_instance_valid(credits) and carousel.selected == SiderionCarousel.Option.CREDITS,
 		"VOLTAR dos Créditos preserva a seleção do menu"):
+		return
+	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	await create_timer(0.30).timeout
+	if not _check(carousel.selected == SiderionCarousel.Option.CREDITS, "roda respeita o fim do carrossel"):
 		return
 	_key(KEY_ESCAPE)
 	await create_timer(0.35).timeout
 	if not _check(sheet.visible and menu.get_node("SafeArea/Sheet/Content/Title").text == "Sair de SIDÉRION",
-		"SAIR pede confirmação"):
+		"Escape no menu abre a confirmação de encerramento"):
 		return
 	_key(KEY_ESCAPE)
 	await create_timer(0.35).timeout
@@ -92,13 +100,9 @@ func _run() -> void:
 	for step: int in range(3):
 		_key(KEY_UP)
 		await create_timer(0.36).timeout
-	_key(KEY_ENTER)
-	await create_timer(0.35).timeout
-	if not _check(carousel.selected == 0 and not sheet.visible and current_scene == menu,
-		"CONTINUAR desabilitado sem salvamento"):
+	if not _check(carousel.selected == SiderionCarousel.Option.PLAY and not sheet.visible,
+		"seta respeita o início do carrossel"):
 		return
-	_key(KEY_DOWN)
-	await create_timer(0.36).timeout
 	_tap(center)
 	await create_timer(0.40).timeout
 	var play_menu: SiderionPlayMenu = menu.get_node_or_null("PlayMenu") as SiderionPlayMenu
@@ -134,7 +138,7 @@ func _run() -> void:
 	_tap(back.get_global_rect().get_center())
 	await create_timer(0.38).timeout
 	if not _check(not is_instance_valid(play_menu) and current_scene == menu
-		and carousel.selected == 1, "VOLTAR preserva a seleção anterior"):
+		and carousel.selected == SiderionCarousel.Option.PLAY, "VOLTAR preserva a seleção anterior"):
 		return
 	(menu.get_node("Music") as AudioStreamPlayer).stop()
 	(menu.get_node("Sound") as AudioStreamPlayer).stop()

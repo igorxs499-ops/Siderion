@@ -5,7 +5,9 @@ extends Control
 signal selection_changed(index: int)
 signal activated(index: int)
 
-const ITEMS: PackedStringArray = ["CONTINUAR", "JOGAR", "CONFIGURAÇÕES", "CRÉDITOS", "SAIR"]
+enum Option { PLAY, SETTINGS, CREDITS }
+
+const ITEMS: PackedStringArray = ["JOGAR", "CONFIGURAÇÕES", "CRÉDITOS"]
 const MENU_FONT: Font = preload("res://art/menu/Navigation-BoldItalic.ttf")
 const ORBIT: Texture2D = preload("res://art/menu/selector.svg")
 const GAP: float = 52.0
@@ -15,10 +17,10 @@ const NO_POINTER: int = -2
 const MOUSE: int = -1
 
 var active: bool = true
-var offset: float = 1.0
-var selected: int = 1
+var offset: float = 0.0
+var selected: int = Option.PLAY
 var _labels: Array[Label] = []
-var _target: int = 1
+var _target: int = Option.PLAY
 var _pointer: int = NO_POINTER
 var _origin: Vector2
 var _previous: Vector2
@@ -178,8 +180,6 @@ func _layout_labels() -> void:
 		var scale_value: float = lerpf(0.65, 1.08, focus)
 		label.scale = Vector2.ONE * scale_value
 		var opacity: float = lerpf(0.66, 1.0, focus) * (1.0 - minf(distance, 4.0) * 0.038)
-		if index == 0: # Ainda não há sistema de salvamento.
-			opacity *= 0.52
 		label.modulate = Color(0.78 + 0.22 * focus, 0.83 + 0.16 * focus, 0.90 + 0.08 * focus, opacity)
 		label.position = Vector2(LABEL_X, CENTER_Y + (float(index) - offset) * GAP
 			- label.size.y * scale_value * 0.51)
