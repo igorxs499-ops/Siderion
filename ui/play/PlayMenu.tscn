@@ -78,7 +78,6 @@ mouse_filter = 2
 texture_filter = 1
 texture = ExtResource("4")
 expand_mode = 1
-stretch_mode = 6
 
 [node name="Safe" type="Control" parent="."]
 layout_mode = 0

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://ui/loading/loading_screen.gd" id="1"]
 [ext_resource type="Shader" path="res://ui/loading/orbit.gdshader" id="2"]
@@ -6,7 +6,6 @@
 [ext_resource type="Texture2D" path="res://art/loading/stars.png" id="4"]
 [ext_resource type="Texture2D" path="res://art/loading/dust.png" id="5"]
 [ext_resource type="Texture2D" path="res://art/loading/wordmark.svg" id="6"]
-[ext_resource type="Texture2D" path="res://art/loading/courier.svg" id="7"]
 [ext_resource type="AudioStream" path="res://art/loading/ambient.ogg" id="8"]
 [ext_resource type="AudioStream" path="res://art/loading/reveal.ogg" id="9"]
 
@@ -54,17 +53,6 @@ mouse_filter = 2
 texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 6
-
-[node name="Courier" type="TextureRect" parent="Canvas/Viewport"]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 0
-offset_right = 65.0
-offset_bottom = 26.0
-texture_filter = 2
-mouse_filter = 2
-texture = ExtResource("7")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Wordmark" type="TextureRect" parent="Canvas/Viewport"]
 modulate = Color(1, 1, 1, 0)

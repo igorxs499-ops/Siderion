@@ -31,11 +31,9 @@ var _chimed: bool = false
 var _orbit_elapsed: float = 0.0
 var _ready_scene: PackedScene
 
-@onready var _view: Control = $Canvas/Viewport
 @onready var _backdrop: ColorRect = $Canvas/Viewport/BlackBackdrop
 @onready var _plate: TextureRect = $Canvas/Viewport/Orbit
 @onready var _material: ShaderMaterial = _plate.material as ShaderMaterial
-@onready var _ship: TextureRect = $Canvas/Viewport/Courier
 @onready var _logo: TextureRect = $Canvas/Viewport/Wordmark
 @onready var _panel: Control = $Canvas/Viewport/Readout
 @onready var _curtain: ColorRect = $Canvas/Viewport/Curtain
@@ -99,7 +97,6 @@ func _start_intro() -> void:
 	intro.tween_property(_material, "shader_parameter/sky", 1.0, 1.1).from(0.0).set_trans(Tween.TRANS_SINE)
 	intro.tween_property(_material, "shader_parameter/reveal", 1.0, 1.65).from(0.0).set_delay(0.30).set_trans(Tween.TRANS_SINE)
 	intro.tween_property(_logo, "modulate:a", 1.0, 1.15).from(0.0).set_delay(0.61).set_trans(Tween.TRANS_SINE)
-	intro.tween_property(_ship, "modulate:a", 0.85, 1.3).from(0.0).set_delay(0.45)
 	intro.tween_property(_panel, "modulate:a", 1.0, 0.5).from(0.0).set_delay(0.15)
 	var ambience: AudioStreamOggVorbis = _ambient.stream as AudioStreamOggVorbis
 	ambience.loop = true
@@ -109,10 +106,6 @@ func _start_intro() -> void:
 func _process(delta: float) -> void:
 	_elapsed += delta
 	_material.set_shader_parameter("orbit_time", _elapsed)
-	var width: float = _view.size.x
-	var progress: float = fposmod(_elapsed, 34.0) / 34.0
-	_ship.position = Vector2(width * (0.25 + 0.49 * progress), _view.size.y * (0.68 - 0.12 * progress))
-	_ship.self_modulate.a = smoothstep(0.0, 0.12, progress + 0.05) * (1.0 - smoothstep(0.87, 1.0, progress))
 	if not _chimed and _logo.modulate.a >= 0.25:
 		_chimed = true
 		_reveal_sound.play()
@@ -230,7 +223,6 @@ func _open_destination(scene: PackedScene) -> void:
 func _hide_artwork() -> void:
 	_backdrop.hide()
 	_plate.hide()
-	_ship.hide()
 	_logo.hide()
 	_panel.hide()
 

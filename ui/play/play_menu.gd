@@ -49,7 +49,9 @@ func _ready() -> void:
 	_cards_node.sort_children.connect(_layout_highlight)
 	_preferences.changed.connect(_apply_preferences)
 	resized.connect(_fit_safe_area)
+	_ambience.resized.connect(_fit_landscape)
 	_fit_safe_area()
+	_fit_landscape()
 	_apply_preferences(&"")
 	_layout_highlight.call_deferred()
 
@@ -76,6 +78,16 @@ func _process(delta: float) -> void:
 	_lighting.set_shader_parameter("phase", _time * 0.76 + 2.7)
 	_lighting.set_shader_parameter("energy", _energy)
 	_layout_highlight()
+
+
+func _fit_landscape() -> void:
+	if _ambience.size.x <= 0.0 or _ambience.size.y <= 0.0:
+		return
+	var source: Vector2 = _ambience.texture.get_size()
+	var ratio: float = (_ambience.size.x / _ambience.size.y) / (source.x / source.y)
+	var crop: Vector2 = Vector2(minf(ratio, 1.0), minf(1.0 / ratio, 1.0))
+	_shader.set_shader_parameter("crop_scale", crop)
+	_shader.set_shader_parameter("crop_offset", (Vector2.ONE - crop) * Vector2(0.5, 0.85))
 
 
 func _layout_highlight() -> void:

@@ -1,11 +1,10 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://ui/menu/main_menu.gd" id="1"]
 [ext_resource type="Shader" path="res://ui/menu/sky.gdshader" id="2"]
 [ext_resource type="Texture2D" path="res://art/menu/deep_field.webp" id="3"]
 [ext_resource type="Texture2D" path="res://art/loading/stars.png" id="4"]
 [ext_resource type="Texture2D" path="res://art/loading/dust.png" id="5"]
-[ext_resource type="Texture2D" path="res://art/menu/courier.webp" id="6"]
 [ext_resource type="Texture2D" path="res://art/menu/brand_orbit.svg" id="7"]
 [ext_resource type="Texture2D" path="res://art/loading/wordmark.svg" id="8"]
 [ext_resource type="Script" path="res://ui/menu/carousel.gd" id="9"]
@@ -98,17 +97,6 @@ texture_filter = 1
 texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 6
-
-[node name="Courier" type="TextureRect" parent="."]
-layout_mode = 0
-offset_right = 133.0
-offset_bottom = 54.0
-mouse_filter = 2
-texture_filter = 2
-modulate = Color(0.86, 0.88, 0.94, 0.92)
-texture = ExtResource("6")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Modal" type="ColorRect" parent="."]
 visible = false

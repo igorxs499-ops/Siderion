@@ -14,19 +14,19 @@ A cena `ui/loading/LoadingScreen.tscn` carrega o menu principal em segundo plano
 
 Para reutilizar a tela, configure **Target Scene** e **Context Resources** no Inspetor ou instancie a cena com **Auto Start** desativado e chame `begin(caminho_da_cena, recursos_de_contexto)` depois de adicioná-la à árvore. Use apenas as dependências necessárias para a área de chegada. Em caso de falha, a tela permanece aberta e permite tentar novamente.
 
-Os recursos 2D estão em `art/loading/`. A arte orbital e o ícone adaptado foram produzidos para este projeto. O letreiro e a nave foram desenhados em SVG e os dois sons foram sintetizados. O ícone Android usa versões clássica e adaptativa.
+Os recursos 2D estão em `art/loading/`. A arte orbital e o ícone adaptado foram produzidos para este projeto. O letreiro foi desenhado em SVG e os dois sons foram sintetizados. O ícone Android usa versões clássica e adaptativa.
 
 ## Menu principal
 
 O carrossel contém **Jogar**, **Configurações** e **Créditos**. Navegue com um deslize vertical, a roda do mouse ou as setas do teclado. Um toque em outra opção a traz para o centro. Toque na opção central ou pressione Enter para abrir.
 
-**Configurações** abre a cena independente com cinco categorias. O contorno dourado segue a categoria ativa e a nave desaparece no trecho da órbita atrás da Terra.
+**Configurações** abre uma cena independente com cinco categorias. O contorno dourado segue a categoria ativa.
 
-O fundo do menu principal é pixel art 2D e mantém o carrossel e a tipografia vetoriais. O sprite da nave é uma camada independente. A trilha e os efeitos de navegação foram sintetizados. A licença da fonte Liberation Serif acompanha os arquivos em `art/menu/`.
+O fundo do menu principal é pixel art 2D e mantém o carrossel e a tipografia vetoriais. A trilha e os efeitos de navegação foram sintetizados. A licença da fonte Liberation Serif acompanha os arquivos em `art/menu/`.
 
 ## Tela Jogar
 
-A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos e um cenário 2D em pixel art. Navegue com deslize, setas ou roda do mouse. Toque em um cartão para emitir o sinal correspondente. As três telas de destino aguardam etapas próprias. **Voltar** retorna ao mesmo ponto do carrossel principal.
+A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos sobre um cenário 2D em pixel art com um astronauta diante das montanhas ao amanhecer. Navegue com deslize, setas ou roda do mouse. Toque em um cartão para emitir o sinal correspondente. As três telas de destino aguardam etapas próprias. **Voltar** retorna ao mesmo ponto do carrossel principal.
 
 ## Créditos
 
@@ -48,7 +48,7 @@ A tradução completa em inglês, salvamento automático, iluminação dinâmica
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.5) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.6) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

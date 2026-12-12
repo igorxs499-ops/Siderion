@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" path="res://art/settings/horizon.webp" id="5"]
 [ext_resource type="Texture2D" path="res://art/loading/stars.png" id="6"]
 [ext_resource type="Texture2D" path="res://art/loading/dust.png" id="7"]
-[ext_resource type="Texture2D" path="res://art/menu/courier.webp" id="8"]
 [ext_resource type="Texture2D" path="res://art/menu/brand_orbit.svg" id="9"]
 [ext_resource type="FontFile" path="res://art/menu/Navigation-BoldItalic.ttf" id="10"]
 [ext_resource type="FontFile" path="res://art/settings/Title.ttf" id="11"]
@@ -134,12 +133,6 @@ texture_filter = 2
 texture = ExtResource("5")
 expand_mode = 1
 stretch_mode = 6
-
-[node name="Ship" type="TextureRect" parent="Backdrop/OrbitalViewport"]
-texture_filter = 2
-texture = ExtResource("8")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Safe" type="Control" parent="."]
 layout_mode = 0

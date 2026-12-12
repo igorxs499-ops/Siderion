@@ -14,10 +14,14 @@ func _run() -> void:
 	var opening: SiderionLoadingScreen = BOOT.instantiate()
 	root.add_child(opening)
 	current_scene = opening
+	if not _check(not opening.has_node("Canvas/Viewport/Courier"), "abertura sem a camada da nave"):
+		return
 	if not _check(await _wait_for_scene(&"MainMenu"), "abertura chega ao menu"):
 		return
 	await create_timer(0.75).timeout
 	var menu: SiderionMainMenu = current_scene as SiderionMainMenu
+	if not _check(not menu.has_node("Courier"), "menu principal sem a camada da nave"):
+		return
 	var carousel: SiderionCarousel = menu.get_node("SafeArea/Carousel")
 	var sheet: Control = menu.get_node("SafeArea/Sheet")
 	var center: Vector2 = carousel.global_position + Vector2(120, SiderionCarousel.CENTER_Y)

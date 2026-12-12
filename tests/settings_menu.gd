@@ -105,18 +105,18 @@ func _run() -> void:
 		"restauração volta aos padrões"):
 		return
 
-	var backdrop: TextureRect = _screen.get_node("Backdrop")
-	var ship: TextureRect = backdrop.get_node("OrbitalViewport/Ship")
-	backdrop.set("_time", 0.0)
-	backdrop.call("_place_ship")
-	var front: float = ship.modulate.a
-	backdrop.set("_time", 17.0)
-	backdrop.call("_place_ship")
-	var far: float = ship.modulate.a
-	backdrop.set("_time", 26.0)
-	backdrop.call("_place_ship")
-	if not _check(front > 0.8 and far == 0.0 and ship.modulate.a > 0.8,
-		"nave some no lado distante e reaparece após uma volta"):
+	var sky: TextureRect = viewport.get_node("Horizon")
+	var material: ShaderMaterial = sky.material as ShaderMaterial
+	var phase: float = float(material.get_shader_parameter("phase"))
+	await create_timer(0.12).timeout
+	if not _check(viewport.get_child_count() == 1 and float(material.get_shader_parameter("phase")) > phase,
+		"fundo orbital mantém a animação sem a camada da nave"):
+		return
+	_preferences.update(&"reduce_motion", true)
+	phase = float(material.get_shader_parameter("phase"))
+	await create_timer(0.12).timeout
+	if not _check(is_equal_approx(float(material.get_shader_parameter("phase")), phase),
+		"redução de movimento pausa o fundo orbital"):
 		return
 	_screen.queue_free()
 	await create_timer(0.12).timeout

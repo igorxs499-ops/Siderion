@@ -27,7 +27,6 @@ var _modal_pointer: int = -1
 @onready var _preferences: SiderionSettings = get_node("/root/SettingsManager")
 @onready var _background: TextureRect = $Sky
 @onready var _material: ShaderMaterial = _background.material as ShaderMaterial
-@onready var _courier: TextureRect = $Courier
 @onready var _safe: Control = $SafeArea
 @onready var _brand: Control = $SafeArea/Brand
 @onready var _car: SiderionCarousel = $SafeArea/Carousel
@@ -74,8 +73,6 @@ func _process(delta: float) -> void:
 	_parallax = lerpf(_parallax, _car.offset / 3.0, 1.0 - exp(-delta * 2.4))
 	_material.set_shader_parameter("orbit_time", _time)
 	_material.set_shader_parameter("steering", Vector2(0.40, 1.0) * _parallax)
-	_courier.position = Vector2(size.x * (0.79 - 0.021 * sin(_time * 0.094)),
-		size.y * (0.51 + 0.018 * sin(_time * 0.077) - _parallax * 0.016))
 
 
 func _notification(what: int) -> void:
@@ -263,7 +260,6 @@ func _open_credits() -> void:
 
 func _hide_menu_under_credits() -> void:
 	_background.hide()
-	_courier.hide()
 	_safe.hide()
 
 
@@ -271,7 +267,6 @@ func _close_credits() -> void:
 	if _credits_fade != null:
 		_credits_fade.kill()
 	_background.show()
-	_courier.show()
 	_safe.show()
 	_play(BACK)
 	if not bool(_preferences.read(&"reduce_motion")):
@@ -299,7 +294,6 @@ func _open_play_menu() -> void:
 
 func _hide_menu_under_play() -> void:
 	_background.hide()
-	_courier.hide()
 	_safe.hide()
 
 
@@ -307,7 +301,6 @@ func _close_play_menu() -> void:
 	if _play_fade != null:
 		_play_fade.kill()
 	_background.show()
-	_courier.show()
 	_safe.show()
 	_play(BACK)
 	if not bool(_preferences.read(&"reduce_motion")):
@@ -339,7 +332,6 @@ func _hide_menu_under_settings() -> void:
 	# A composição do menu fica por baixo somente durante o fade.
 	if is_instance_valid(_settings_display) and not _settings_display.is_queued_for_deletion():
 		_background.hide()
-		_courier.hide()
 		_safe.hide()
 
 
@@ -347,7 +339,6 @@ func _close_settings() -> void:
 	if _settings_fade != null:
 		_settings_fade.kill()
 	_background.show()
-	_courier.show()
 	_safe.show()
 	_play(BACK)
 	if not bool(_preferences.read(&"reduce_motion")):
