@@ -503,7 +503,10 @@ func _exercise_hair(journey: SiderionNewJourneyMenu, appearance: SiderionAppeara
 	for i: int in range(8):
 		if not _check(front.texture != null and body.texture != null
 			and not bodies.has(body.texture) and not overlays.has(front.texture)
-			and front.get_global_rect().intersects(body.get_global_rect()),
+			and (front.texture as AtlasTexture).atlas.resource_path.ends_with("/male_buzz.webp")
+			and (body.texture as AtlasTexture).atlas.resource_path.ends_with("/male_buzz_base.webp")
+			and front.texture.get_image().get_used_rect().has_area()
+			and body.get_global_rect().encloses(front.get_global_rect()),
 			"Buzz Cut usa oito camadas distintas e ancoradas na cabeça"):
 			return false
 		overlays.append(front.texture)
@@ -516,12 +519,26 @@ func _exercise_hair(journey: SiderionNewJourneyMenu, appearance: SiderionAppeara
 		and String((panel.find_child("R", true, false) as LineEdit).text) == "243",
 		"hexadecimal sincroniza RGB, o rascunho e o shader"):
 		return false
+	var center: Vector2 = body.get_global_rect().get_center()
+	for sign_x: float in [1.0, -1.0]:
+		var end: Vector2 = center + Vector2(sign_x * 248.0, 0.0)
+		_touch(5, center, true)
+		_drag(5, end)
+		_touch(5, end, false)
+		for _frame: int in range(12):
+			await process_frame
+			if not _check(bodies.find(body.texture) == overlays.find(front.texture)
+				and shader_material.get_shader_parameter("hair_color") == Color("#F3ECD5"),
+				"arrasto rápido mantém o Buzz Cut na pose e na cor do personagem"):
+				return false
 	var bald: Button = grid.get_node("male_50")
 	scroll.ensure_control_visible(bald)
 	await process_frame
 	_tap(bald.get_global_rect().get_center())
 	for i: int in range(8):
-		if not _check(front.texture == null and (body.texture as AtlasTexture).region == (bodies[i] as AtlasTexture).region and not hex.editable,
+		if not _check(front.texture == null and not hex.editable
+			and (body.texture as AtlasTexture).atlas.resource_path.ends_with("/male_scalp.webp")
+			and (body.texture as AtlasTexture).region == (bodies[i] as AtlasTexture).region,
 			"Careca usa os oito quadros sem camada de cabelo"):
 			return false
 		_tap(right.get_global_rect().get_center())

@@ -4,7 +4,7 @@ O repositório canônico é [igorxs499-ops/Siderion](https://github.com/igorxs49
 
 ## Estado atual
 
-A entrega `v0.4.5` corrige o caminho de inicialização do APK. A abertura prepara o menu no fluxo principal e os submenus são carregados quando acessados. O painel de Cabelo da v0.4.4 está descrito abaixo. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.5)
+A entrega `v0.4.6` usa os oito ângulos de Buzz Cut enviados pelo proprietário. A abertura prepara o menu no fluxo principal e os submenus são carregados quando acessados. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.6)
 
 - Projeto Godot completo na raiz (`project.godot`). Use Godot 4.7, GDScript tipado, Compatibility, Android horizontal, 2D e modo offline.
 - A abertura orbital em `ui/loading/LoadingScreen.tscn` leva ao menu principal. A entrada **JOGAR** abre `ui/play/PlayMenu.tscn` e **VOLTAR** preserva a seleção do carrossel. Configurações usa `ui/settings/SettingsMenu.tscn`.
@@ -23,7 +23,7 @@ O APK usa `male_atlas.webp` e `female_atlas.webp`. Cada textura tem quatro colun
 
 `ui/journey/appearance/hair/` contém o painel, o catálogo, o controlador de cor e a composição 2D. Os IDs `male_01`–`male_50` e `female_01`–`female_50` correspondem à numeração dos dois ZIPs. Os próprios ZIPs contêm miniaturas, empacotadas no APK em duas texturas de catálogo. Não substitua as camadas direcionais com essas miniaturas.
 
-A cor funciona nos cabelos originais com 16 máscaras. Buzz Cut (`male_01`) usa a cabeça reconstruída em oito direções com uma camada de cabelo em luminância. Careca (`male_50`) usa a mesma cabeça sem camada de cabelo. Os demais 98 itens aguardam arte direcional. Cadastre cada novo penteado em `HairCatalog.gd` com texturas de camada e suas oito âncoras. O rascunho guarda modelo, ID, RGB, hexadecimal e confirmação de cada modelo. O sinal `hair_confirmed` é emitido ao clicar no **Pronto** do painel.
+A cor funciona nos cabelos originais com 16 máscaras. Buzz Cut (`male_01`) usa os oito PNGs de `SIDERION_BuzzCut_8_angulos.zip` alinhados ao modelo masculino em `male_buzz.webp`. O atlas `male_buzz_base.webp` retoca a pele exposta pela nova linha de cabelo. Careca (`male_50`) usa `male_scalp.webp`. Os demais 98 itens aguardam arte direcional. Cadastre cada novo penteado em `HairCatalog.gd` com texturas de camada e suas oito âncoras. O rascunho guarda modelo, ID, RGB, hexadecimal e confirmação de cada modelo. O sinal `hair_confirmed` é emitido ao clicar no **Pronto** do painel.
 
 ## Entrega e verificação
 

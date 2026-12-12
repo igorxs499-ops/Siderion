@@ -47,6 +47,7 @@ static func _entry(model_id: StringName, index: int) -> SiderionHairDefinition:
 	if model_id == &"male" and index in [1, 50]:
 		style.body_atlas_path = ART + "/male_scalp.webp"
 		if index == 1:
+			style.body_atlas_path = ART + "/male_buzz_base.webp"
 			style.front_atlas_path = ART + "/male_buzz.webp"
 			style.direction_size = Vector2(128, 106)
 			style.anchors = PackedVector2Array([
