@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+<defs><g id="laurel"><path d="M39 67c-17 0-30-16-31-38"/><g fill="#dca673" stroke="none">
+<path d="M12 34c-7-3-7-8-6-13 5 3 6 7 6 13zm3 9c-7-2-10-5-12-11 6 1 10 5 12 11zm5 8c-8 0-11-3-15-8 7 0 11 3 15 8zm6 7c-9 2-13-1-17-5 7-1 12 1 17 5zm10 7c-9 3-15 1-19-2 7-2 13-2 19 2zM12 30c-1-7 0-11 5-15 1 6-1 10-5 15zm2 8c0-7 3-10 8-12-1 6-4 10-8 12zm4 9c1-7 4-10 9-12 0 6-4 10-9 12zm6 8c2-7 6-10 11-11-2 6-6 10-11 11zm8 7c3-6 7-8 13-9-4 6-8 8-13 9z"/></g></g></defs>
+<g fill="none" stroke="#e6b382" stroke-width="1.2">
+<circle cx="40" cy="34" r="23"/>
+<ellipse cx="40" cy="34" rx="12" ry="23"/>
+<path d="M17 34h46M40 11v46M21 22c9 5 29 5 38 0M21 46c9-5 29-5 38 0"/>
+<use href="#laurel"/>
+<use href="#laurel" transform="translate(80 0) scale(-1 1)"/>
+<path d="m30 70 10-3 10 3"/>
+<circle cx="40" cy="34" r="3" fill="#e6b382"/>
+</g>
+</svg>

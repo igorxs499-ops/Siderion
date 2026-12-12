@@ -4,13 +4,14 @@ O repositório canônico é [igorxs499-ops/Siderion](https://github.com/igorxs49
 
 ## Estado atual
 
-A entrega `v0.3.9` abre a introdução apenas em **Nova Jornada** e inclui uma narração em português do Brasil. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.9)
+A entrega `v0.4.0` implementa **Identidade**, a primeira etapa de **Nova Jornada**. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.0)
 
 - Projeto Godot completo na raiz (`project.godot`). Use Godot 4.7, GDScript tipado, Compatibility, Android horizontal, 2D e modo offline.
 - A abertura orbital em `ui/loading/LoadingScreen.tscn` leva ao menu principal. A entrada **JOGAR** abre `ui/play/PlayMenu.tscn` e **VOLTAR** preserva a seleção do carrossel. Configurações usa `ui/settings/SettingsMenu.tscn`.
 - **CRÉDITOS** abre `ui/credits/CreditsMenu.tscn`. Os cinco itens provisórios são editáveis na própria cena. As animações ambientais usam recursos de `art/credits/` e respeitam a redução de movimento configurada pelo jogador.
-- O carrossel tem **JOGAR**, **CONFIGURAÇÕES** e **CRÉDITOS**. Os cartões de Jogar emitem `new_journey_requested`, `load_journey_requested` e `campaign_selection_requested`. As interfaces de destino aguardam instruções do proprietário.
-- **Nova Jornada** abre a introdução sob demanda e retorna à tela Jogar ao terminar. A cena dura cerca de um minuto, permite pausar ou pular e emite `finished`. A faixa `art/intro/narration-pt-br.ogg` usa o barramento Diálogos.
+- O carrossel tem **JOGAR**, **CONFIGURAÇÕES** e **CRÉDITOS**. Em Jogar, **Nova Jornada** abre `ui/journey/NewJourneyMenu.tscn`. Os destinos de Carregar Jornada e Selecionar Campanha aguardam suas etapas.
+- **Identidade** usa `IdentityStep.tscn` e guarda o rascunho em `JourneyDraft.gd`. O sinal `identity_confirmed` fornece os dados validados para a futura etapa de dificuldade.
+- A introdução continua disponível no editor em `ui/intro/IntroCinematic.tscn`. O fluxo de Identidade abre diretamente pelo menu Jogar.
 - `world/empty_gameplay.tscn` guarda o fundo cinza com a câmera anterior. `world/training_ground.tscn` é a arena técnica dos testes de movimento e colisão, executável pelo editor.
 
 ## Entrega e verificação

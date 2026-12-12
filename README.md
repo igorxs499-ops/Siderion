@@ -26,13 +26,19 @@ O fundo do menu principal é pixel art 2D e mantém o carrossel e a tipografia v
 
 ## Tela Jogar
 
-A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos sobre um cenário 2D em pixel art com um astronauta diante das montanhas ao amanhecer. Navegue com deslize, setas ou roda do mouse. Toque em um cartão para emitir o sinal correspondente. As três telas de destino aguardam etapas próprias. **Voltar** retorna ao mesmo ponto do carrossel principal.
+A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos sobre um cenário 2D em pixel art com um astronauta diante das montanhas ao amanhecer. Navegue com deslize, setas ou roda do mouse. **Nova Jornada** abre Identidade. **Carregar Jornada** e **Selecionar Campanha** emitem sinais para suas etapas futuras. **Voltar** retorna ao mesmo ponto do carrossel principal.
+
+## Nova Jornada — Identidade
+
+A cena `ui/journey/NewJourneyMenu.tscn` abre a primeira etapa de Nova Jornada. Preencha os dois nomes, escolha a nacionalidade e o gênero. O documento se atualiza à medida que os campos são preenchidos. **Próximo** valida o formulário e registra o rascunho na memória enquanto o jogo estiver aberto. **Voltar** preserva o rascunho durante a navegação. Dificuldade, Aparência e Confirmação estão visíveis no indicador e aguardam as etapas correspondentes.
+
+A busca offline inclui 249 países e territórios da ISO 3166-1 com nomes em português. As bandeiras vêm de Flag Icons 7.5.0. A licença MIT está em `art/identity/FLAG-ICONS-LICENSE.txt`. [Flag Icons](https://github.com/lipis/flag-icons/tree/v7.5.0)
 
 ## Introdução cinematográfica
 
-A cena `ui/intro/IntroCinematic.tscn` apresenta seis planos em cerca de 60 segundos, com narração em português do Brasil. Abra pelo caminho **Jogar → Nova Jornada**. Use **Pausar**, **Retomar** ou **Pular**. No teclado, Espaço pausa e Escape pula. Os volumes de Música e Diálogos podem ser ajustados separadamente.
+A cena `ui/intro/IntroCinematic.tscn` apresenta seis planos em cerca de 60 segundos, com narração em português do Brasil. Ela está disponível separadamente no editor. Use **Pausar**, **Retomar** ou **Pular**. No teclado, Espaço pausa e Escape pula. Os volumes de Música e Diálogos podem ser ajustados separadamente.
 
-O fim da cena emite `finished` para a futura interface da jornada. Quando aberta por **Nova Jornada**, a introdução retorna à tela Jogar. A cena também pode ser executada diretamente no editor. As artes e a trilha produzidas para a introdução estão em `art/intro/`, com recursos reaproveitados das telas de carregamento, menu e créditos.
+O fim da cena emite `finished` para integração futura. As artes e a trilha produzidas para a introdução estão em `art/intro/`, com recursos reaproveitados das telas de carregamento, menu e créditos.
 
 A narração é uma faixa Ogg pré-renderizada localmente com Kokoro-82M e acompanha a pausa e a retomada da música. O APK leva somente o áudio final. A faixa pode ser substituída por uma gravação sincronizada no campo **Narration** da raiz de `IntroCinematic.tscn`. [Kokoro-82M, licença Apache 2.0](https://huggingface.co/hexgrad/Kokoro-82M)
 
@@ -56,7 +62,7 @@ A tradução completa em inglês, salvamento automático, iluminação dinâmica
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.9) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.0) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

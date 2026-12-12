@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/journey/NewJourneyMenu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/journey/IdentityStep.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://art/identity/launch_hall.webp" id="3"]
+[ext_resource type="Shader" path="res://ui/journey/launch_hall.gdshader" id="4"]
+[ext_resource type="Texture2D" path="res://art/credits/cloud_veil.png" id="5"]
+[ext_resource type="Texture2D" path="res://art/play/orbital_title.svg" id="6"]
+[ext_resource type="FontFile" path="res://art/menu/Navigation-BoldItalic.ttf" id="7"]
+[ext_resource type="Texture2D" path="res://art/play/back.svg" id="9"]
+
+[sub_resource type="ShaderMaterial" id="LiveBackground"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/cloud_veil = ExtResource("5")
+
+[sub_resource type="StyleBoxFlat" id="Gold"]
+bg_color = Color(0.28, 0.19, 0.09, 0.91)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.94, 0.76, 0.49, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_color = Color(0.80, 0.54, 0.25, 0.14)
+shadow_size = 2
+
+[node name="NewJourneyMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="LaunchHall" type="TextureRect" parent="."]
+material = SubResource("LiveBackground")
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Safe" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Heading" type="Control" parent="Safe"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -228.0
+offset_right = 228.0
+offset_top = 2.0
+offset_bottom = 77.0
+mouse_filter = 2
+
+[node name="Ornament" type="TextureRect" parent="Safe/Heading"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture_filter = 2
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Safe/Heading"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.015, 0.022, 0.035, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 34
+text = "NOVA JORNADA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Back" type="Button" parent="Safe"]
+offset_left = 26.0
+offset_top = 14.0
+offset_right = 152.0
+offset_bottom = 56.0
+flat = true
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 22
+theme_override_constants/icon_max_width = 24
+theme_override_constants/h_separation = 7
+text = "VOLTAR"
+icon = ExtResource("9")
+
+[node name="Progress" type="HBoxContainer" parent="Safe"]
+anchor_left = 0.142
+anchor_right = 0.88
+offset_top = 83.0
+offset_bottom = 123.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="IdentityStep" parent="Safe" instance=ExtResource("2")]
+anchor_left = 0.095
+anchor_right = 0.916
+offset_top = 137.0
+offset_bottom = -76.0
+
+[node name="Next" type="Button" parent="Safe"]
+anchor_left = 0.623
+anchor_right = 0.88
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -115.0
+offset_bottom = -66.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("Gold")
+theme_override_styles/hover = SubResource("Gold")
+disabled = true
+text = "PRÓXIMO"
+
+[node name="Arrow" type="TextureRect" parent="Safe/Next"]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -39.0
+offset_right = -19.0
+offset_top = -11.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+bus = &"Interface"
+volume_db = -9.0

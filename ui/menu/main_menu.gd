@@ -8,13 +8,14 @@ const SELECT: AudioStream = preload("res://art/menu/select.wav")
 const CONFIRM: AudioStream = preload("res://art/menu/confirm.wav")
 const BACK: AudioStream = preload("res://art/menu/back.wav")
 const PANEL: AudioStream = preload("res://art/menu/panel.wav")
-const INTRO_PATH: String = "res://ui/intro/IntroCinematic.tscn"
+const JOURNEY_PATH: String = "res://ui/journey/NewJourneyMenu.tscn"
 
 var _credits_display: SiderionCreditsMenu
 var _credits_fade: Tween
 var _play_display: SiderionPlayMenu
 var _play_fade: Tween
-var _intro: SiderionIntroCinematic
+var _journey: SiderionNewJourneyMenu
+var _journey_draft: SiderionJourneyDraft = SiderionJourneyDraft.new()
 var _settings_display: SiderionSettingsMenu
 var _settings_fade: Tween
 var _time: float = 0.0
@@ -67,7 +68,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if is_instance_valid(_settings_display) or is_instance_valid(_play_display) or is_instance_valid(_credits_display) or is_instance_valid(_intro):
+	if is_instance_valid(_settings_display) or is_instance_valid(_play_display) or is_instance_valid(_credits_display) or is_instance_valid(_journey):
 		return
 	if bool(_preferences.read(&"reduce_motion")) or not bool(_preferences.read(&"background_motion")):
 		delta = 0.0
@@ -175,8 +176,8 @@ func _activate_option(index: int) -> void:
 
 
 func _go_back() -> void:
-	if is_instance_valid(_intro):
-		_intro.request_skip()
+	if is_instance_valid(_journey):
+		_journey.request_back()
 	elif is_instance_valid(_credits_display):
 		_credits_display.request_back()
 	elif is_instance_valid(_play_display):
@@ -287,7 +288,7 @@ func _open_play_menu() -> void:
 	_play_display = PLAY_MENU.instantiate() as SiderionPlayMenu
 	add_child(_play_display)
 	_play_display.closed.connect(_close_play_menu)
-	_play_display.new_journey_requested.connect(_open_intro)
+	_play_display.new_journey_requested.connect(_open_journey)
 	_play(CONFIRM)
 	if bool(_preferences.read(&"reduce_motion")):
 		_hide_menu_under_play()
@@ -302,31 +303,34 @@ func _hide_menu_under_play() -> void:
 	_safe.hide()
 
 
-func _open_intro() -> void:
-	if is_instance_valid(_intro):
+func _open_journey() -> void:
+	if is_instance_valid(_journey):
 		return
-	var scene: PackedScene = load(INTRO_PATH) as PackedScene
+	var scene: PackedScene = load(JOURNEY_PATH) as PackedScene
 	if scene == null or not scene.can_instantiate():
-		push_error("Não foi possível abrir a introdução de SIDÉRION.")
+		push_error("Não foi possível abrir a tela Nova Jornada.")
 		return
-	_intro = scene.instantiate() as SiderionIntroCinematic
-	_intro.finished.connect(_close_intro)
+	_journey = scene.instantiate() as SiderionNewJourneyMenu
+	_journey.draft = _journey_draft
+	_journey.closed.connect(_close_journey)
 	_play_display.hide()
 	_play_display.set_process_input(false)
 	_play_display.set_process_unhandled_key_input(false)
-	_music.stream_paused = true
-	add_child(_intro)
+	_play(PANEL)
+	add_child(_journey)
 
 
-func _close_intro() -> void:
-	_intro.queue_free()
-	_intro = null
+func _close_journey() -> void:
 	_play_display.show()
+	_play(BACK)
+	if not bool(_preferences.read(&"reduce_motion")):
+		var fade: Tween = create_tween().set_trans(Tween.TRANS_SINE)
+		fade.tween_property(_journey, "modulate:a", 0.0, 0.23)
+		await fade.finished
+	_journey.queue_free()
+	_journey = null
 	_play_display.set_process_input(true)
 	_play_display.set_process_unhandled_key_input(true)
-	_music.stream_paused = false
-	if not bool(_preferences.read(&"reduce_motion")):
-		create_tween().tween_property(_play_display, "modulate:a", 1.0, 0.36).from(0.0)
 
 
 func _close_play_menu() -> void:

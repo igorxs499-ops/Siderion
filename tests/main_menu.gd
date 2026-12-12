@@ -130,45 +130,29 @@ func _run() -> void:
 	if not _check(play_menu.selected >= 1 and routes.is_empty(), "deslize seleciona sem ativação"):
 		return
 	_tap((cards.get_child(0) as Button).get_global_rect().get_center())
-	var intro: SiderionIntroCinematic = menu.get_node_or_null("IntroCinematic") as SiderionIntroCinematic
-	if not _check(is_instance_valid(intro) and not play_menu.visible and routes == [&"nova"],
-		"Nova Jornada abre a introdução sob demanda"):
+	var journey: SiderionNewJourneyMenu = menu.get_node_or_null("NewJourneyMenu") as SiderionNewJourneyMenu
+	if not _check(is_instance_valid(journey) and not play_menu.visible and routes == [&"nova"] and not menu.has_node("IntroCinematic"),
+		"Nova Jornada abre somente Identidade"):
 		return
-	await process_frame
-	await process_frame
-	intro.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	var before_suspend: float = intro.elapsed
-	intro.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-	await create_timer(0.15).timeout
-	if not _check(intro.elapsed == before_suspend, "intro congela com o aplicativo em segundo plano"):
+	await create_timer(0.35).timeout
+	if not await _exercise_identity(journey):
 		return
-	intro.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-	await create_timer(0.15).timeout
-	if not _check(intro.elapsed > before_suspend and not intro.paused, "perda de foco não impede a retomada"):
+	_tap((journey.get_node("Safe/Back") as Button).get_global_rect().get_center())
+	await create_timer(0.50).timeout
+	if not _check(not is_instance_valid(journey) and play_menu.visible and play_menu.selected == 0,
+		"VOLTAR de Identidade retorna ao menu Jogar"):
 		return
-	var pause: Button = intro.get_node("Interface/Safe/Buttons/Pause")
-	var score: AudioStreamPlayer = intro.get_node("Score")
-	var narration: AudioStreamPlayer = intro.get_node("Narration")
-	if not _check(narration.stream != null and narration.playing and not narration.stream_paused
-		and narration.stream.get_length() >= 55.0, "Nova Jornada toca a faixa de narração sincronizada"):
+	_tap((cards.get_child(0) as Button).get_global_rect().get_center())
+	await create_timer(0.30).timeout
+	journey = menu.get_node("NewJourneyMenu") as SiderionNewJourneyMenu
+	if not _check(journey.draft.given_name == "Ana-María" and journey.draft.country_name() == "São Tomé e Príncipe"
+		and journey.draft.submitted_identity[&"gender"] == "Feminino", "rascunho permanece na memória ao reabrir"):
 		return
-	_tap(pause.get_global_rect().get_center())
-	if not _check(intro.paused and score.stream_paused and narration.stream_paused and score.bus == &"Music"
-		and narration.bus == &"Dialogue", "introdução pausa a trilha e mantém o barramento de Diálogos"):
-		return
-	intro.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-	intro.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-	if not _check(intro.paused, "retomar o aplicativo preserva a pausa escolhida pelo jogador"):
-		return
-	var skip: Button = intro.get_node("Interface/Safe/Buttons/Skip")
-	_tap(skip.get_global_rect().get_center())
-	await create_timer(0.75).timeout
-	if not _check(not is_instance_valid(intro) and play_menu.visible and play_menu.selected == 0,
-		"PULAR retorna ao menu Jogar com a seleção preservada"):
-		return
+	_key(KEY_ESCAPE)
+	await create_timer(0.45).timeout
 	for i: int in range(1, cards.get_child_count()):
 		_tap((cards.get_child(i) as Button).get_global_rect().get_center())
-	if not _check(routes == [&"nova", &"carregar", &"campanha"] and current_scene == menu,
+	if not _check(routes == [&"nova", &"nova", &"carregar", &"campanha"] and current_scene == menu,
 		"toque emite os três sinais para as próximas etapas sem trocar a cena"):
 		return
 	_key(KEY_UP)
@@ -187,8 +171,108 @@ func _run() -> void:
 	(menu.get_node("Sound") as AudioStreamPlayer).stop()
 	menu.queue_free()
 	await create_timer(0.11).timeout
-	print("Menu: abertura, gestos, Configurações, JOGAR, Créditos e retorno passaram.")
+	print("Menu: abertura, gestos, Configurações, JOGAR, Créditos, Identidade e retorno passaram.")
 	quit(0)
+
+
+func _exercise_identity(journey: SiderionNewJourneyMenu) -> bool:
+	var step: SiderionIdentityStep = journey.get_node("Safe/IdentityStep")
+	var next: Button = journey.get_node("Safe/Next")
+	var progress: HBoxContainer = journey.get_node("Safe/Progress")
+	var name: LineEdit = step.find_child("Nome", true, false)
+	var surname: LineEdit = step.find_child("Sobrenome", true, false)
+	var values: Array[Label] = step.get("_values")
+	if not _check(progress.get_child_count() == 7 and next.disabled and name.text.is_empty()
+		and surname.text.is_empty() and values[0].text == "—" and values[2].text == "—", "rascunho começa vazio e Próximo indisponível"):
+		return false
+	_tap(name.get_global_rect().get_center())
+	if not _check(name.has_focus() and name.virtual_keyboard_enabled and surname.max_length == 24,
+		"toque foca o campo e ambos os nomes limitam 24 caracteres"):
+		return false
+	var safe: Control = journey.get_node("Safe")
+	var form: ScrollContainer = step.get("_form")
+	safe.offset_bottom = -260.0
+	journey.set("_keyboard_height", 260.0)
+	journey.call("_fit_safe_area")
+	await process_frame
+	await process_frame
+	if not _check(not next.visible and form.get_global_rect().grow(1.0).encloses(name.get_global_rect())
+		and name.has_focus(), "área simulada do teclado mantém o campo focado visível"):
+		return false
+	safe.offset_bottom = 0.0
+	journey.set("_keyboard_height", 0.0)
+	journey.call("_fit_safe_area")
+	await process_frame
+	await process_frame
+	_edit(name, "123")
+	if not _check(name.text.is_empty() and next.disabled, "dígitos bloqueados"):
+		return false
+	_edit(name, "A".repeat(30))
+	if not _check(name.text.length() == 24, "limite de 24 caracteres"):
+		return false
+	_edit(name, "Ana-María")
+	_edit(surname, "  D’Ávila  ")
+	surname.grab_focus()
+	name.grab_focus()
+	if not _check(surname.text == "D’Ávila" and values[0].text == "Ana-María D’Ávila",
+		"acentos, hífen, apóstrofo e limpeza dos espaços atualizam o documento"):
+		return false
+
+	var button: Button = step.find_child("Nationality", true, false)
+	_tap(button.get_global_rect().get_center())
+	await process_frame
+	await process_frame
+	var popup: PanelContainer = step.get_node("Selector")
+	var options: Array[Button] = step.get("_options")
+	var result: ScrollContainer = popup.find_child("Options", true, false)
+	if not _check(popup.visible and options.size() == 249 and options[0].icon != null,
+		"seletor local contém todas as entradas com bandeiras"):
+		return false
+	var point: Vector2 = result.get_global_rect().get_center()
+	_touch(3, point, true)
+	_drag(3, point - Vector2(0, 80))
+	_touch(3, point - Vector2(0, 80), false)
+	await create_timer(0.20).timeout
+	if not _check(result.scroll_vertical > 50 and journey.draft.country_index == -1,
+		"rolagem por toque sem seleção acidental"):
+		return false
+	var search: LineEdit = popup.find_child("Search", true, false)
+	_edit(search, "sao tome")
+	await process_frame
+	await process_frame
+	var pick: Button
+	for option: Button in options:
+		if option.visible:
+			pick = option
+			break
+	if not _check(is_instance_valid(pick) and pick.text == "São Tomé e Príncipe", "busca desconsidera acentos"):
+		return false
+	_tap(pick.get_global_rect().get_center())
+	await process_frame
+	if not _check(values[1].text == "São Tomé e Príncipe" and next.disabled, "nacionalidade entra na ficha"):
+		return false
+
+	var gender: Button = step.find_child("Gender", true, false)
+	_tap(gender.get_global_rect().get_center())
+	await process_frame
+	await process_frame
+	options = step.get("_options")
+	if not _check(options.size() == 2 and options[0].text == "Masculino" and options[1].text == "Feminino",
+		"as duas opções de gênero estão disponíveis"):
+		return false
+	_tap(options[1].get_global_rect().get_center())
+	await process_frame
+	if not _check(not next.disabled and values[2].text == "Feminino", "Próximo habilita com os quatro campos"):
+		return false
+	_tap(next.get_global_rect().get_center())
+	await process_frame
+	return _check(journey.visible and journey.draft.submitted_identity.get(&"country_code") == "ST"
+		and not journey.has_node("Difficulty"), "Próximo confirma o rascunho e permanece em Identidade")
+
+
+func _edit(field: LineEdit, value: String) -> void:
+	field.text = value
+	field.text_changed.emit(field.text)
 
 
 func _wait_for_scene(expected: StringName) -> bool:
