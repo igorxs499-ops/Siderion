@@ -4,7 +4,7 @@ O repositório canônico é [igorxs499-ops/Siderion](https://github.com/igorxs49
 
 ## Estado atual
 
-A entrega `v0.4.3` restaura a introdução em **Nova Jornada** e melhora a rotação dos modelos em **Seleção de Aparência**. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.3)
+A entrega `v0.4.4` introduz o painel de Cabelo na Seleção de Aparência. Leia o estado do catálogo abaixo. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.4)
 
 - Projeto Godot completo na raiz (`project.godot`). Use Godot 4.7, GDScript tipado, Compatibility, Android horizontal, 2D e modo offline.
 - A abertura orbital em `ui/loading/LoadingScreen.tscn` leva ao menu principal. A entrada **JOGAR** abre `ui/play/PlayMenu.tscn` e **VOLTAR** preserva a seleção do carrossel. Configurações usa `ui/settings/SettingsMenu.tscn`.
@@ -15,9 +15,15 @@ A entrega `v0.4.3` restaura a introdução em **Nova Jornada** e melhora a rota�
 
 ## Seleção de Aparência
 
-`ui/journey/appearance/` contém a seleção dos modelos base e os controles de rotação 2D. Os 16 sprites ficam em `art/appearance/male/` e `art/appearance/female/`, com ângulos de `000.webp` até `315.webp` em passos de 45°. Cada quadro tem 272 × 720 pixels com transparência e termina na linha de apoio `y = 704` (limite inferior exclusivo). O sinal `base_model_confirmed` entrega o identificador do modelo para a futura seção Anatomia.
+`ui/journey/appearance/` contém a seleção dos modelos base e os controles de rotação 2D. Os 16 sprites ficam em `art/appearance/male/` e `art/appearance/female/`, com ângulos de `000.webp` até `315.webp` em passos de 45°. Cada quadro tem 272 × 720 pixels com transparência e termina na linha de apoio `y = 704` (limite inferior exclusivo). O sinal `base_model_confirmed` entrega o identificador do modelo ao confirmar o modelo.
 
 O APK usa `male_atlas.webp` e `female_atlas.webp`. Cada textura tem quatro colunas e duas linhas na ordem dos ângulos, com os pixels dos quadros originais. Atualize a textura correspondente se editar algum quadro individual.
+
+### Cabelo
+
+`ui/journey/appearance/hair/` contém o painel, o catálogo, o controlador de cor e a composição 2D. Os IDs `male_01`–`male_50` e `female_01`–`female_50` correspondem à numeração dos dois ZIPs. Os próprios ZIPs contêm miniaturas, empacotadas no APK em duas texturas de catálogo. Não substitua as camadas direcionais com essas miniaturas.
+
+A cor funciona nos cabelos originais com 16 máscaras. Buzz Cut (`male_01`) usa a cabeça reconstruída em oito direções com uma camada de cabelo em luminância. Careca (`male_50`) usa a mesma cabeça sem camada de cabelo. Os demais 98 itens aguardam arte direcional. Cadastre cada novo penteado em `HairCatalog.gd` com texturas de camada e suas oito âncoras. O rascunho guarda modelo, ID, RGB, hexadecimal e confirmação de cada modelo. O sinal `hair_confirmed` é emitido ao clicar no **Pronto** do painel.
 
 ## Entrega e verificação
 

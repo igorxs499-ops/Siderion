@@ -16,6 +16,7 @@ var _platform: TextureRect
 var _lights: TextureRect
 var _contact: TextureRect
 var _body: TextureRect
+var _hair: SiderionHairRenderer
 var _left: Button
 var _right: Button
 var _pointer: int = NONE
@@ -31,8 +32,12 @@ func _ready() -> void:
 	_platform = _image("Platform", PLATFORM)
 	_lights = _image("GoldLights", PLATFORM_LIGHTS)
 	_contact = _image("ContactShadow", CONTACT)
+	var rear: TextureRect = _image("HairRear", null)
 	_body = _image("BaseSprite", null)
-	_body.texture_filter = TEXTURE_FILTER_NEAREST
+	var front: TextureRect = _image("HairFront", null)
+	for layer: TextureRect in [rear, _body, front]:
+		layer.texture_filter = TEXTURE_FILTER_NEAREST
+	_hair = SiderionHairRenderer.new(_body, rear, front)
 	for id: StringName in SiderionCharacterModelDefinition.IDS:
 		_models[id] = SiderionCharacterModelDefinition.new(id)
 	_left = _arrow("TurnLeft", -1)
@@ -71,9 +76,18 @@ func show_model(id: StringName) -> void:
 	_show_direction(rotation_controller.direction)
 
 
+func show_hair(style: StringName, tint: Color, edited: bool) -> void:
+	_hair.configure(model_id, style, tint, edited)
+	_show_direction(rotation_controller.direction)
+
+
+func turn_end_x() -> float:
+	return position.x + _right.position.x + _right.size.x
+
+
 func _show_direction(direction: int) -> void:
 	if _models.has(model_id) and _models[model_id].frames.size() == SiderionCharacterModelDefinition.DIRECTIONS:
-		_body.texture = _models[model_id].frames[direction]
+		_hair.show_direction(_models[model_id].frames[direction], direction)
 
 
 func _layout() -> void:
@@ -95,6 +109,7 @@ func _layout() -> void:
 	_right.size = _left.size
 	_left.position = Vector2(center - arrow_spread - _left.size.x * 0.50, size.y * 0.48)
 	_right.position = Vector2(center + arrow_spread - _right.size.x * 0.50, _left.position.y)
+	_hair.relayout()
 
 
 func _process(delta: float) -> void:

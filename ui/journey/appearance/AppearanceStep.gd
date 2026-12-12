@@ -3,7 +3,10 @@ extends Control
 
 signal selection_changed
 signal model_confirmed(id: StringName)
+signal hair_opened
+signal hair_confirmed
 
+const HAIR_PANEL: PackedScene = preload("res://ui/journey/appearance/hair/HairSelectionPanel.tscn")
 const BLUE: Color = Color("#409cff")
 const PINK: Color = Color("#ff70b5")
 const NEUTRAL: Color = Color("#9a8b79")
@@ -12,6 +15,7 @@ const PERSON_SYMBOLS: Texture2D = preload("res://art/identity/form_symbols.svg")
 
 var draft: SiderionJourneyDraft
 
+var _hair_panel: SiderionHairSelectionPanel
 var _male: Button
 var _female: Button
 var _ready_button: Button
@@ -39,7 +43,7 @@ func sync_from_draft() -> void:
 	if _lighting != null:
 		_lighting.kill()
 	var id: StringName = draft.base_model_id()
-	_preview.show_model(id)
+	_sync_character(id)
 	_status.visible = draft.confirmed_base_model == id
 	_set_light(1.0 if id == &"female" else 0.0)
 
@@ -119,7 +123,10 @@ func _select(id: StringName) -> void:
 	if draft.base_model_id() == id:
 		return
 	draft.select_base_model(id)
-	_preview.show_model(id)
+	if _hair_panel != null:
+		draft.confirm_base_model()
+		_begin_hair_edit(id)
+	_sync_character(id)
 	_status.hide()
 	var target: float = 1.0 if id == &"female" else 0.0
 	if _lighting != null:
@@ -139,6 +146,8 @@ func _set_light(amount: float) -> void:
 	_light_button(_female, PINK, amount)
 	_light_button(_ready_button, ready_tint, 1.0)
 	_status.add_theme_color_override("font_color", ready_tint)
+	if _hair_panel != null:
+		_hair_panel.set_accent(ready_tint, bool(_settings.read(&"reduce_lights")))
 
 
 func _light_button(button: Button, accent: Color, strength: float) -> void:
@@ -156,7 +165,63 @@ func _confirm() -> void:
 	if not draft.confirm_base_model():
 		return
 	_status.show()
+	if _hair_panel == null:
+		_hair_panel = HAIR_PANEL.instantiate() as SiderionHairSelectionPanel
+		_hair_panel.draft = draft
+		_hair_panel.hide()
+		add_child(_hair_panel)
+		_hair_panel.anchor_right = 1.0
+		_hair_panel.anchor_bottom = 1.0
+		_hair_panel.offset_right = -2
+		_layout_hair()
+		resized.connect(_layout_hair)
+		_hair_panel.preview_changed.connect(_update_hair)
+		_hair_panel.selection_confirmed.connect(func() -> void: hair_confirmed.emit())
+		_set_light(_blend_position)
+	var id: StringName = draft.base_model_id()
+	_begin_hair_edit(id)
+	_hair_panel.set_model(id)
+	_hair_panel.reveal(bool(_settings.read(&"reduce_motion")))
+	_update_hair()
+	hair_opened.emit()
 	model_confirmed.emit(draft.confirmed_base_model)
+
+
+func _begin_hair_edit(id: StringName) -> void:
+	var saved: Dictionary = draft.hair_choice(id)
+	if not bool(saved[&"edited"]):
+		draft.update_hair(id, saved[&"style_id"], saved[&"rgb"], true)
+
+
+func _layout_hair() -> void:
+	if size.x <= 0.0:
+		return
+	_hair_panel.anchor_left = maxf(0.610, (_preview.turn_end_x() + 4.0) / size.x)
+
+
+func hair_is_open() -> bool:
+	return _hair_panel != null and _hair_panel.visible
+
+
+func _sync_character(id: StringName) -> void:
+	_preview.show_model(id)
+	if _hair_panel != null:
+		_hair_panel.set_model(id)
+	_update_hair()
+
+
+func _update_hair() -> void:
+	var data: Dictionary = draft.hair_choice(draft.base_model_id())
+	_preview.show_hair(data[&"style_id"], data[&"rgb"], data[&"edited"])
+
+
+func dismiss_hair_keyboard() -> bool:
+	return _hair_panel != null and _hair_panel.dismiss_keyboard()
+
+
+func hair_keyboard_visible(active: bool) -> void:
+	if _hair_panel != null:
+		_hair_panel.keyboard_visible(active)
 
 
 func _input(event: InputEvent) -> void:

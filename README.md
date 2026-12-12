@@ -40,9 +40,11 @@ Escolha **Explorador**, **Astronauta**, **Veterano** ou **Além do Limite**. Ast
 
 ## Nova Jornada — Seleção de Aparência
 
-Use as setas ou arraste horizontalmente sobre o personagem para percorrer os oito ângulos 2D. O gênero de Identidade define o modelo inicial. Trocar de modelo preserva o ângulo e atualiza o rascunho. **Pronto** confirma o modelo base. A etapa de Confirmação segue indisponível.
+Use as setas ou arraste horizontalmente sobre o personagem para percorrer os oito ângulos 2D. O gênero de Identidade define o modelo inicial. Trocar de modelo preserva o ângulo e atualiza o rascunho. **Pronto** confirma o modelo base e abre o painel de Cabelo. A etapa de Confirmação segue indisponível.
 
 As poses são recortes com transparência das pranchas fornecidas para SIDÉRION. Os sprites usam quadros de 272 × 720 pixels, com a linha de apoio dos pés no limite inferior exclusivo y = 704. Cada modelo usa uma única textura com suas oito poses no APK, carregada ao entrar em Aparência. Arrastos rápidos apresentam as poses intermediárias em quadros sucessivos.
+
+O painel de Cabelo contém os 50 itens de cada catálogo fornecido, em uma grade com toque e rolagem. O cabelo original dos dois modelos aceita edição de cor. Entre as opções ilustradas, **Buzz Cut** e **Careca**, no catálogo masculino, têm oito vistas próprias. Os outros itens aparecem indisponíveis. A cor pode ser escolhida por tonalidade, saturação e luminosidade ou digitada em RGB e hexadecimal. O **Pronto** do painel confirma a escolha temporária por modelo em `JourneyDraft`. **Próximo** fica desabilitado.
 
 ## Introdução cinematográfica
 
@@ -72,7 +74,7 @@ A tradução completa em inglês, salvamento automático, iluminação dinâmica
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.3) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.4) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

@@ -419,10 +419,117 @@ func _exercise_appearance(journey: SiderionNewJourneyMenu, identity: Dictionary[
 		and next.disabled and fixed_next_color == (next.get_theme_stylebox("disabled") as StyleBoxFlat).border_color,
 		"Pronto registra o modelo, preserva o rascunho e não abre Confirmação"):
 		return false
+	if not await _exercise_hair(journey, appearance, preview):
+		return false
 	_tap((journey.get_node("Safe/Back") as Button).get_global_rect().get_center())
 	await create_timer(0.23).timeout
-	return _check(not appearance.visible and journey.get_node("Safe/DifficultyStep").visible,
-		"Voltar de Aparência retorna à Dificuldade")
+	if not _check(not appearance.visible and journey.get_node("Safe/DifficultyStep").visible,
+		"Voltar de Aparência retorna à Dificuldade"):
+		return false
+	_tap(next.get_global_rect().get_center())
+	await create_timer(0.24).timeout
+	if not _check(appearance.visible and appearance.hair_is_open()
+		and journey.draft.hair_choice(&"male")[&"hex"] == "#F3ECD5"
+		and journey.draft.hair_choice(&"male")[&"confirmed"] and next.disabled,
+		"a aparência é restaurada ao retornar da Dificuldade"):
+		return false
+	_tap(female.get_global_rect().get_center())
+	_tap((journey.get_node("Safe/Back") as Button).get_global_rect().get_center())
+	return true
+
+
+func _exercise_hair(journey: SiderionNewJourneyMenu, appearance: SiderionAppearanceStep,
+	preview: SiderionCharacterPreview) -> bool:
+	var panel: SiderionHairSelectionPanel = appearance.get_node("HairSelectionPanel")
+	var scroll: ScrollContainer = panel.find_child("Catalog", true, false)
+	var grid: GridContainer = panel.find_child("HairGrid", true, false)
+	var done: Button = panel.find_child("ConfirmHair", true, false)
+	var hex: LineEdit = panel.find_child("Hex", true, false)
+	await create_timer(0.29).timeout
+	if not _check(panel.visible and grid.get_child_count() == 50 and grid.columns == 3
+		and not grid.has_node("male_01") and hex.text == "#000000"
+		and panel.get_global_rect().encloses(done.get_global_rect())
+		and (done.get_theme_stylebox("normal") as StyleBoxFlat).border_color.r > 0.85,
+		"catálogo feminino com 50 itens, cor preta, encaixe e Pronto rosa"):
+		return false
+	for style: SiderionHairDefinition in SiderionHairCatalog.choices(&"female"):
+		var card: Button = grid.get_node(String(style.id))
+		if not _check(card.disabled == not style.is_available() and (card.get_child(0) as TextureRect).texture.atlas != null,
+			"miniatura feminina e disponibilidade conferidas"):
+			return false
+	var swatch: SiderionHairColorController = SiderionHairColorController.new()
+	for expected: String in ["#000000", "#623D23", "#DAB778", "#A74428", "#FFFFFF", "#F3ECD5", "#5F9DDD"]:
+		if not _check(swatch.set_hex(expected) and "#" + swatch.color.to_html(false).to_upper() == expected,
+			"controlador converte tons naturais, claros e personalizados"):
+			return false
+	if not _check(not swatch.set_hex("#XYZ123") and swatch.set_channel(0, "300") and swatch.color.r8 == 255,
+		"controlador rejeita hexadecimal inválido e limita o canal RGB"):
+		return false
+	var direction: int = preview.rotation_controller.direction
+	var start: Vector2 = scroll.get_global_rect().get_center()
+	_touch(4, start, true)
+	_drag(4, start - Vector2(0, 85))
+	_touch(4, start - Vector2(0, 85), false)
+	if not _check(scroll.scroll_vertical > 0 and preview.rotation_controller.direction == direction,
+		"gesto na grade rola o catálogo sem girar o corpo"):
+		return false
+	_edit(hex, "#D7B17A")
+	_tap(done.get_global_rect().get_center())
+	if not _check(journey.draft.hair_choice(&"female")[&"hex"] == "#D7B17A" and journey.draft.hair_choice(&"female")[&"confirmed"],
+		"Pronto confirma a cor do cabelo original feminino"):
+		return false
+	_tap((appearance.get_node("male") as Button).get_global_rect().get_center())
+	await create_timer(0.29).timeout
+	if not _check(grid.get_child_count() == 50 and not grid.has_node("female_01") and hex.text == "#000000"
+		and (done.get_theme_stylebox("normal") as StyleBoxFlat).border_color.b > 0.9,
+		"trocar o gênero troca o catálogo e sincroniza Pronto azul"):
+		return false
+	for style: SiderionHairDefinition in SiderionHairCatalog.choices(&"male"):
+		var card: Button = grid.get_node(String(style.id))
+		if not _check(card.disabled == not style.is_available() and (card.get_child(0) as TextureRect).texture.atlas != null,
+			"miniatura masculina e disponibilidade conferidas"):
+			return false
+	var buzz: Button = grid.get_node("male_01")
+	_tap(buzz.get_global_rect().get_center())
+	var body: TextureRect = preview.get_node("BaseSprite")
+	var front: TextureRect = preview.get_node("HairFront")
+	var right: Button = preview.get_node("TurnRight")
+	var bodies: Array[Texture2D] = []
+	var overlays: Array[Texture2D] = []
+	for i: int in range(8):
+		if not _check(front.texture != null and body.texture != null
+			and not bodies.has(body.texture) and not overlays.has(front.texture)
+			and front.get_global_rect().intersects(body.get_global_rect()),
+			"Buzz Cut usa oito camadas distintas e ancoradas na cabeça"):
+			return false
+		overlays.append(front.texture)
+		bodies.append(body.texture)
+		_tap(right.get_global_rect().get_center())
+	_edit(hex, "#F3ECD5")
+	var shader_material: ShaderMaterial = front.material as ShaderMaterial
+	if not _check(journey.draft.hair_choice(&"male")[&"rgb"] == Color("#F3ECD5")
+		and shader_material.get_shader_parameter("hair_color") == Color("#F3ECD5")
+		and String((panel.find_child("R", true, false) as LineEdit).text) == "243",
+		"hexadecimal sincroniza RGB, o rascunho e o shader"):
+		return false
+	var bald: Button = grid.get_node("male_50")
+	scroll.ensure_control_visible(bald)
+	await process_frame
+	_tap(bald.get_global_rect().get_center())
+	for i: int in range(8):
+		if not _check(front.texture == null and (body.texture as AtlasTexture).region == (bodies[i] as AtlasTexture).region and not hex.editable,
+			"Careca usa os oito quadros sem camada de cabelo"):
+			return false
+		_tap(right.get_global_rect().get_center())
+	scroll.ensure_control_visible(buzz)
+	await process_frame
+	_tap(buzz.get_global_rect().get_center())
+	_tap(done.get_global_rect().get_center())
+	return _check(journey.draft.hair_choice(&"male")[&"confirmed"]
+		and journey.draft.hair_choice(&"male")[&"style_id"] == &"male_01"
+		and journey.draft.hair_choice(&"female")[&"hex"] == "#D7B17A",
+		"penteado e cor são confirmados por gênero")
+
 
 
 func _edit(field: LineEdit, value: String) -> void:

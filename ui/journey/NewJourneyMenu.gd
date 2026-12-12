@@ -178,6 +178,8 @@ func _open_appearance() -> void:
 		_appearance.draft = draft
 		_appearance.selection_changed.connect(_play_selection)
 		_appearance.model_confirmed.connect(_confirm_base_model)
+		_appearance.hair_opened.connect(_style_next)
+		_appearance.hair_confirmed.connect(_play_selection)
 		_safe.add_child(_appearance)
 		_safe.move_child(_appearance, _next.get_index())
 		_appearance.anchor_left = 0.098
@@ -219,8 +221,9 @@ func _style_next() -> void:
 	var appearance: bool = _stage == Stage.APPEARANCE
 	_next.anchor_left = 0.691 if appearance else 0.623
 	_next.anchor_right = 0.900 if appearance else 0.880
-	_next.offset_top = -120.0 if appearance else -115.0
-	_next.offset_bottom = -79.0 if appearance else -66.0
+	var hair_open: bool = appearance and _appearance.hair_is_open()
+	_next.offset_top = -61.0 if hair_open else (-120.0 if appearance else -115.0)
+	_next.offset_bottom = -24.0 if hair_open else (-79.0 if appearance else -66.0)
 	_next_arrow.self_modulate = APPEARANCE_YELLOW if appearance else Color.WHITE
 	if appearance:
 		_next.add_theme_stylebox_override("disabled", SiderionIdentityTheme.box(
@@ -233,6 +236,8 @@ func _style_next() -> void:
 
 func request_back() -> void:
 	if _closing:
+		return
+	if _stage == Stage.APPEARANCE and _appearance.dismiss_hair_keyboard():
 		return
 	if _stage != Stage.IDENTITY:
 		_show_step(Stage.DIFFICULTY if _stage == Stage.APPEARANCE else Stage.IDENTITY)
@@ -277,6 +282,10 @@ func _fit_safe_area() -> void:
 	_identity.offset_top = 10.0 if keyboard else 137.0
 	_identity.offset_bottom = -10.0 if keyboard else -76.0
 	_identity.keyboard_visibility_changed(keyboard)
+	if _appearance != null:
+		_appearance.offset_top = 8.0 if keyboard else 137.0
+		_appearance.offset_bottom = -8.0 if keyboard else -71.0
+		_appearance.hair_keyboard_visible(keyboard)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

@@ -13,6 +13,8 @@ var difficulty_id: StringName = SiderionDifficultyDefinition.DEFAULT_ID
 var submitted_difficulty_id: StringName
 var confirmed_base_model: StringName
 
+var _model_hair: Dictionary[StringName, Dictionary] = {}
+
 var _disallowed: RegEx = RegEx.create_from_string("[^\\p{L}\\p{M} '’\\-‐‑]")
 var _letter: RegEx = RegEx.create_from_string("\\p{L}")
 var _spaces: RegEx = RegEx.create_from_string(" +")
@@ -96,4 +98,39 @@ func confirm_base_model() -> bool:
 	if not complete():
 		return false
 	confirmed_base_model = base_model_id()
+	return true
+
+func hair_choice(model_id: StringName) -> Dictionary:
+	return _model_hair.get(model_id, {
+		&"model_id": model_id,
+		&"style_id": SiderionHairCatalog.ORIGINAL,
+		&"rgb": Color.BLACK,
+		&"hex": "#000000",
+		&"edited": false,
+		&"confirmed": false,
+	}).duplicate()
+
+
+func update_hair(model_id: StringName, style_id: StringName, tint: Color, edited: bool) -> void:
+	if model_id != base_model_id():
+		return
+	if SiderionHairCatalog.resolve(model_id, style_id).id != style_id:
+		return
+	var previous: Dictionary = hair_choice(model_id)
+	var rgb: Color = Color8(tint.r8, tint.g8, tint.b8, 255)
+	var identical: bool = previous[&"style_id"] == style_id and previous[&"rgb"] == rgb
+	_model_hair[model_id] = {
+		&"model_id": model_id,
+		&"style_id": style_id,
+		&"rgb": rgb,
+		&"hex": "#" + rgb.to_html(false).to_upper(),
+		&"edited": edited,
+		&"confirmed": identical and bool(previous[&"confirmed"]),
+	}
+
+
+func confirm_hair(model_id: StringName) -> bool:
+	if model_id != base_model_id() or confirmed_base_model != model_id or not _model_hair.has(model_id):
+		return false
+	_model_hair[model_id][&"confirmed"] = true
 	return true
