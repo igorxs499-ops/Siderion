@@ -26,7 +26,7 @@ const CATALOG: Array[Array] = [
 		[&"sfx", "Efeitos sonoros", "audio", "slider", 0, 100, 1, "%", "Inclui o efeito da revelação na abertura."],
 		[&"ambience", "Sons ambientais", "audio", "slider", 0, 100, 1, "%"],
 		[&"interface", "Interface", "audio", "slider", 0, 100, 1, "%"],
-		[&"", "Diálogos", "audio", "locked", "Indisponível", "O jogo ainda não possui áudio de diálogos."],
+		[&"dialogue", "Diálogos", "audio", "slider", 0, 100, 1, "%", "Inclui a narração da Nova Jornada."],
 		[&"mute", "Silenciar o jogo", "audio", "toggle"],
 	],
 	[

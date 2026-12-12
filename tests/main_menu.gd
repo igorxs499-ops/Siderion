@@ -22,14 +22,8 @@ func _run() -> void:
 	var menu: SiderionMainMenu = current_scene as SiderionMainMenu
 	if not _check(not menu.has_node("Courier"), "menu principal sem a camada da nave"):
 		return
-	var first_intro: SiderionIntroCinematic = menu.get_node_or_null("IntroCinematic") as SiderionIntroCinematic
-	if is_instance_valid(first_intro):
-		var first_skip: Button = first_intro.get_node("Interface/Safe/Buttons/Skip")
-		_tap(first_skip.get_global_rect().get_center())
-		await create_timer(0.75).timeout
-		if not _check(not is_instance_valid(first_intro) and FileAccess.file_exists(SiderionMainMenu.INTRO_SEEN_PATH),
-			"pular a introdução inicial libera o menu e registra a primeira exibição"):
-			return
+	if not _check(not menu.has_node("IntroCinematic"), "iniciar o aplicativo não abre a introdução"):
+		return
 	var carousel: SiderionCarousel = menu.get_node("SafeArea/Carousel")
 	var sheet: Control = menu.get_node("SafeArea/Sheet")
 	var center: Vector2 = carousel.global_position + Vector2(120, SiderionCarousel.CENTER_Y)
@@ -118,7 +112,7 @@ func _run() -> void:
 	_tap(center)
 	await create_timer(0.40).timeout
 	var play_menu: SiderionPlayMenu = menu.get_node_or_null("PlayMenu") as SiderionPlayMenu
-	if not _check(is_instance_valid(play_menu) and play_menu.selected == 0,
+	if not _check(is_instance_valid(play_menu) and play_menu.selected == 0 and not menu.has_node("IntroCinematic"),
 		"JOGAR abre a tela oficial e destaca Nova Jornada"):
 		return
 	var routes: Array[StringName] = []
@@ -155,8 +149,11 @@ func _run() -> void:
 	var pause: Button = intro.get_node("Interface/Safe/Buttons/Pause")
 	var score: AudioStreamPlayer = intro.get_node("Score")
 	var narration: AudioStreamPlayer = intro.get_node("Narration")
+	if not _check(narration.stream != null and narration.playing and not narration.stream_paused
+		and narration.stream.get_length() >= 55.0, "Nova Jornada toca a faixa de narração sincronizada"):
+		return
 	_tap(pause.get_global_rect().get_center())
-	if not _check(intro.paused and score.stream_paused and score.bus == &"Music"
+	if not _check(intro.paused and score.stream_paused and narration.stream_paused and score.bus == &"Music"
 		and narration.bus == &"Dialogue", "introdução pausa a trilha e mantém o barramento de Diálogos"):
 		return
 	intro.notification(Node.NOTIFICATION_APPLICATION_PAUSED)

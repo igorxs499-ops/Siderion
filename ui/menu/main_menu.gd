@@ -9,7 +9,6 @@ const CONFIRM: AudioStream = preload("res://art/menu/confirm.wav")
 const BACK: AudioStream = preload("res://art/menu/back.wav")
 const PANEL: AudioStream = preload("res://art/menu/panel.wav")
 const INTRO_PATH: String = "res://ui/intro/IntroCinematic.tscn"
-const INTRO_SEEN_PATH: String = "user://intro_seen.cfg"
 
 var _credits_display: SiderionCreditsMenu
 var _credits_fade: Tween
@@ -59,8 +58,6 @@ func _ready() -> void:
 	score.loop = true
 	_music.play()
 	create_tween().tween_property(_music, "volume_db", -9.0, 0.9).from(-42.0)
-	if get_tree().current_scene is SiderionLoadingScreen and not _has_seen_intro():
-		_open_intro()
 
 
 func _exit_tree() -> void:
@@ -314,14 +311,9 @@ func _open_intro() -> void:
 		return
 	_intro = scene.instantiate() as SiderionIntroCinematic
 	_intro.finished.connect(_close_intro)
-	if is_instance_valid(_play_display):
-		_play_display.hide()
-		_play_display.set_process_input(false)
-		_play_display.set_process_unhandled_key_input(false)
-	else:
-		_car.active = false
-		_background.hide()
-		_safe.hide()
+	_play_display.hide()
+	_play_display.set_process_input(false)
+	_play_display.set_process_unhandled_key_input(false)
 	_music.stream_paused = true
 	add_child(_intro)
 
@@ -329,34 +321,12 @@ func _open_intro() -> void:
 func _close_intro() -> void:
 	_intro.queue_free()
 	_intro = null
-	_record_intro_seen()
-	var destination: Control = self
-	if is_instance_valid(_play_display):
-		_play_display.show()
-		_play_display.set_process_input(true)
-		_play_display.set_process_unhandled_key_input(true)
-		destination = _play_display
-	else:
-		_background.show()
-		_safe.show()
-		_car.active = true
+	_play_display.show()
+	_play_display.set_process_input(true)
+	_play_display.set_process_unhandled_key_input(true)
 	_music.stream_paused = false
 	if not bool(_preferences.read(&"reduce_motion")):
-		create_tween().tween_property(destination, "modulate:a", 1.0, 0.36).from(0.0)
-
-
-func _has_seen_intro() -> bool:
-	var record: ConfigFile = ConfigFile.new()
-	return record.load(INTRO_SEEN_PATH) == OK and record.get_value("intro", "seen", false) == true
-
-
-func _record_intro_seen() -> void:
-	if _has_seen_intro():
-		return
-	var record: ConfigFile = ConfigFile.new()
-	record.set_value("intro", "seen", true)
-	if record.save(INTRO_SEEN_PATH) != OK:
-		push_warning("Não foi possível registrar a conclusão da introdução.")
+		create_tween().tween_property(_play_display, "modulate:a", 1.0, 0.36).from(0.0)
 
 
 func _close_play_menu() -> void:

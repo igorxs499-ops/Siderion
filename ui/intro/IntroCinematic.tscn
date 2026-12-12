@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://art/loading/wordmark.svg" id="Wordmark"]
 [ext_resource type="FontFile" path="res://art/play/Copy-Italic.ttf" id="Font"]
 [ext_resource type="AudioStream" path="res://art/intro/score.ogg" id="Score"]
+[ext_resource type="AudioStream" path="res://art/intro/narration-pt-br.ogg" id="Narration"]
 
 [sub_resource type="ShaderMaterial" id="EarthMaterial"]
 resource_local_to_scene = true
@@ -73,6 +74,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("Main")
+narration = ExtResource("Narration")
 
 [node name="Black" type="ColorRect" parent="."]
 anchor_right = 1.0

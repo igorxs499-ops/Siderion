@@ -55,13 +55,16 @@ func _run() -> void:
 	await _category(2)
 	(_list.get_node("music") as SiderionSettingRow).slider.value = 40.0
 	(_list.get_node("ambience") as SiderionSettingRow).slider.value = 20.0
+	(_list.get_node("dialogue") as SiderionSettingRow).slider.value = 70.0
 	var music: int = AudioServer.get_bus_index(&"Music")
 	var ambience: int = AudioServer.get_bus_index(&"Ambience")
+	var dialogue: int = AudioServer.get_bus_index(&"Dialogue")
 	var master: int = AudioServer.get_bus_index(&"Master")
 	_preferences.update(&"mute", true)
 	if not _check(AudioServer.is_bus_mute(master)
 		and absf(AudioServer.get_bus_volume_db(music) - linear_to_db(0.4)) < 0.1
-		and absf(AudioServer.get_bus_volume_db(ambience) - linear_to_db(0.2)) < 0.1,
+		and absf(AudioServer.get_bus_volume_db(ambience) - linear_to_db(0.2)) < 0.1
+		and absf(AudioServer.get_bus_volume_db(dialogue) - linear_to_db(0.7)) < 0.1,
 		"volumes independentes e silêncio aplicado ao barramento Master"):
 		return
 	_preferences.update(&"mute", false)

@@ -1,6 +1,6 @@
 # SIDÉRION
 
-A abertura exibe a introdução cinematográfica uma vez, antes do menu principal. **Jogar** abre a tela oficial com três opções de expedição. O projeto usa Godot 4.7, GDScript tipado, renderizador Compatibility e arte 2D em três quartos. O alvo Android é horizontal e funciona offline.
+A abertura leva ao menu principal. **Jogar** abre a tela oficial com três opções de expedição. O projeto usa Godot 4.7, GDScript tipado, renderizador Compatibility e arte 2D em três quartos. O alvo Android é horizontal e funciona offline.
 
 ## Executar
 
@@ -30,11 +30,11 @@ A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos sobre um cenário 2D
 
 ## Introdução cinematográfica
 
-A cena `ui/intro/IntroCinematic.tscn` apresenta seis planos em cerca de 60 segundos. Ela é exibida após o carregamento quando a primeira exibição ainda está pendente. Completar ou pular a introdução libera o menu principal e grava `user://intro_seen.cfg`. Depois, **Jogar → Nova Jornada** permite revê-la. Use **Pausar**, **Retomar** ou **Pular**. No teclado, Espaço pausa e Escape pula. A trilha passa pelo barramento Música e pelos controles gerais do jogo.
+A cena `ui/intro/IntroCinematic.tscn` apresenta seis planos em cerca de 60 segundos, com narração em português do Brasil. Abra pelo caminho **Jogar → Nova Jornada**. Use **Pausar**, **Retomar** ou **Pular**. No teclado, Espaço pausa e Escape pula. Os volumes de Música e Diálogos podem ser ajustados separadamente.
 
 O fim da cena emite `finished` para a futura interface da jornada. Quando aberta por **Nova Jornada**, a introdução retorna à tela Jogar. A cena também pode ser executada diretamente no editor. As artes e a trilha produzidas para a introdução estão em `art/intro/`, com recursos reaproveitados das telas de carregamento, menu e créditos.
 
-Para incluir uma narração gravada, importe a faixa sincronizada com os 60 segundos e atribua o recurso ao campo **Narration** da raiz de `IntroCinematic.tscn`. A faixa usa o volume de Diálogos e acompanha a pausa e a retomada da música. A leitura dos textos na tela está disponível nesta versão.
+A narração é uma faixa Ogg pré-renderizada localmente com Kokoro-82M e acompanha a pausa e a retomada da música. O APK leva somente o áudio final. A faixa pode ser substituída por uma gravação sincronizada no campo **Narration** da raiz de `IntroCinematic.tscn`. [Kokoro-82M, licença Apache 2.0](https://huggingface.co/hexgrad/Kokoro-82M)
 
 ## Créditos
 
@@ -52,11 +52,11 @@ As preferências são aplicadas durante o ajuste e gravadas automaticamente em `
 - **Controles:** tamanho, opacidade, sensibilidade, zona morta, joystick fixo ou dinâmico, deslocamentos, lado e força háptica. A prévia usa o joystick existente. A movimentação continua em oito direções.
 - **Acessibilidade:** textos, espaçamento dos controles, contraste, redução de movimentos e brilhos, e indicações textuais na tela de configurações.
 
-A tradução completa em inglês, salvamento automático, iluminação dinâmica, sombras configuráveis, reflexos, diálogos e legendas aparecem como indisponíveis até que seus sistemas estejam prontos.
+A tradução completa em inglês, salvamento automático, iluminação dinâmica, sombras configuráveis, reflexos e as opções gerais de legendas aparecem como indisponíveis até que seus sistemas estejam prontos.
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.8) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.9) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 
