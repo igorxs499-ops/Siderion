@@ -3,15 +3,20 @@ extends Control
 
 signal closed
 signal identity_confirmed(data: Dictionary[StringName, String])
+signal difficulty_confirmed(id: StringName)
 
 const SELECT: AudioStream = preload("res://art/menu/select.wav")
 const COMPLETE: AudioStream = preload("res://art/menu/confirm.wav")
+const DIFFICULTY_PATH: String = "res://ui/journey/DifficultyStep.tscn"
 const STEPS: PackedStringArray = ["Identidade", "Dificuldade", "Seleção de Aparência", "Confirmação"]
 
 var draft: SiderionJourneyDraft = SiderionJourneyDraft.new()
 var _closing: bool
 var _keyboard_height: float
 var _drift: float
+var _difficulty: SiderionDifficultyStep
+var _on_difficulty: bool = false
+var _step_fade: Tween
 var _finger: int = -1
 var _touched: Button
 var _origin: Vector2
@@ -49,8 +54,13 @@ func _ready() -> void:
 
 
 func _build_progress() -> void:
+	for previous: Node in _progress.get_children():
+		_progress.remove_child(previous)
+		previous.queue_free()
 	for index: int in range(STEPS.size()):
-		var active: bool = index == 0
+		var active: bool = index == int(_on_difficulty)
+		var completed: bool = _on_difficulty and index == 0
+		var edge: Color = SiderionIdentityTheme.FAINT if _on_difficulty and index > 1 else SiderionIdentityTheme.GOLD
 		var group: Control = Control.new()
 		group.size_flags_horizontal = SIZE_EXPAND_FILL
 		group.size_flags_stretch_ratio = 1.27 if index == 2 else 1.0
@@ -66,9 +76,9 @@ func _build_progress() -> void:
 		capsule.offset_bottom = -5.0
 		capsule.add_theme_stylebox_override("panel", SiderionIdentityTheme.box(
 			Color("#302014e0") if active else Color("#05060859"),
-			SiderionIdentityTheme.GOLD if active else Color("#796b5526"), 17, 2))
+			edge if active or completed else Color("#796b5526"), 17, 2))
 
-		var title: Label = SiderionIdentityTheme.label(STEPS[index], 15,
+		var title: Label = SiderionIdentityTheme.label(STEPS[index] + ("  ✓" if completed else ""), 15,
 			SiderionIdentityTheme.BOLD if active else SiderionIdentityTheme.ITALIC, SiderionIdentityTheme.IVORY)
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -87,7 +97,7 @@ func _build_progress() -> void:
 		disc.offset_bottom = 17.0
 		disc.offset_right = 34.0
 		var circle: StyleBoxFlat = SiderionIdentityTheme.box(
-			Color("#261a13") if active else Color("#090b0e"), SiderionIdentityTheme.GOLD, 18, 0)
+			Color("#261a13") if active else Color("#090b0e"), edge, 18, 0)
 		circle.set_border_width_all(2)
 		disc.add_theme_stylebox_override("panel", circle)
 		var numeral: Label = SiderionIdentityTheme.label(str(index + 1), 23, SiderionIdentityTheme.BOOK)
@@ -95,7 +105,8 @@ func _build_progress() -> void:
 		numeral.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		disc.add_child(numeral)
 		if index < STEPS.size() - 1:
-			var arrow: Label = SiderionIdentityTheme.label("⟶", 21, SiderionIdentityTheme.BOOK, SiderionIdentityTheme.GOLD)
+			var arrow_tint: Color = SiderionIdentityTheme.FAINT if _on_difficulty and index == 2 else SiderionIdentityTheme.GOLD
+			var arrow: Label = SiderionIdentityTheme.label("⟶", 21, SiderionIdentityTheme.BOOK, arrow_tint)
 			arrow.custom_minimum_size.x = 24.0
 			arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -103,6 +114,8 @@ func _build_progress() -> void:
 
 
 func _update_next(valid: bool) -> void:
+	if _on_difficulty:
+		valid = SiderionDifficultyDefinition.IDS.has(draft.difficulty_id)
 	_next.disabled = not valid
 	_next_arrow.modulate.a = 1.0 if valid else 0.48
 
@@ -113,15 +126,62 @@ func _play_selection() -> void:
 
 
 func _confirm() -> void:
-	if _closing or not _identity.confirm():
+	if _closing:
 		return
+	if _on_difficulty:
+		if not _difficulty.confirm():
+			return
+		difficulty_confirmed.emit(draft.submitted_difficulty_id)
+	else:
+		if not _identity.confirm() or not _open_difficulty():
+			return
+		identity_confirmed.emit(draft.submitted_identity.duplicate())
 	_sound.stream = COMPLETE
 	_sound.play()
-	identity_confirmed.emit(draft.submitted_identity.duplicate())
+
+
+func _open_difficulty() -> bool:
+	if _difficulty == null:
+		var scene: PackedScene = load(DIFFICULTY_PATH) as PackedScene
+		if scene == null or not scene.can_instantiate():
+			return false
+		_difficulty = scene.instantiate() as SiderionDifficultyStep
+		_difficulty.draft = draft
+		_difficulty.selection_changed.connect(_play_selection)
+		_safe.add_child(_difficulty)
+		_safe.move_child(_difficulty, _next.get_index())
+		_difficulty.anchor_left = 0.095
+		_difficulty.anchor_right = 0.947
+		_difficulty.offset_top = 134.0
+		_difficulty.offset_bottom = -59.0
+	_show_step(true)
+	return true
+
+
+func _show_step(difficulty_active: bool) -> void:
+	_on_difficulty = difficulty_active
+	_identity.visible = not difficulty_active
+	_difficulty.visible = difficulty_active
+	_build_progress()
+	_update_next(draft.complete())
+	if _step_fade != null:
+		_step_fade.kill()
+	_identity.modulate.a = 1.0
+	_difficulty.modulate.a = 1.0
+	if not bool(_settings.read(&"reduce_motion")):
+		var content: Control = _difficulty if difficulty_active else _identity
+		_step_fade = create_tween().set_trans(Tween.TRANS_SINE)
+		_step_fade.tween_property(content, "modulate:a", 1.0, 0.20).from(0.0)
 
 
 func request_back() -> void:
-	if _closing or _identity.dismiss_input():
+	if _closing:
+		return
+	if _on_difficulty:
+		_show_step(false)
+		_play_selection()
+		return
+	if _identity.dismiss_input():
 		return
 	_closing = true
 	closed.emit()

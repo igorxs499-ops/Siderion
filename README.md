@@ -30,9 +30,13 @@ A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos sobre um cenário 2D
 
 ## Nova Jornada — Identidade
 
-A cena `ui/journey/NewJourneyMenu.tscn` abre a primeira etapa de Nova Jornada. Preencha os dois nomes, escolha a nacionalidade e o gênero. O documento se atualiza à medida que os campos são preenchidos. **Próximo** valida o formulário e registra o rascunho na memória enquanto o jogo estiver aberto. **Voltar** preserva o rascunho durante a navegação. Dificuldade, Aparência e Confirmação estão visíveis no indicador e aguardam as etapas correspondentes.
+A cena `ui/journey/NewJourneyMenu.tscn` abre a primeira etapa de Nova Jornada. Preencha os dois nomes, escolha a nacionalidade e o gênero. O documento se atualiza à medida que os campos são preenchidos. **Próximo** valida Identidade e abre Dificuldade. **Voltar** preserva o rascunho durante a navegação.
 
 A busca offline inclui 249 países e territórios da ISO 3166-1 com nomes em português. As bandeiras vêm de Flag Icons 7.5.0. A licença MIT está em `art/identity/FLAG-ICONS-LICENSE.txt`. [Flag Icons](https://github.com/lipis/flag-icons/tree/v7.5.0)
+
+## Nova Jornada — Dificuldade
+
+Escolha **Explorador**, **Astronauta**, **Veterano** ou **Além do Limite**. Astronauta é a escolha padrão. A ilustração e as características planejadas mudam ao selecionar um nível. **Próximo** registra o identificador no rascunho atual e permanece nesta etapa. **Voltar** retorna a Identidade com os campos preenchidos. Seleção de Aparência e Confirmação continuam indisponíveis no indicador. As descrições apresentam o desafio planejado para cada modo.
 
 ## Introdução cinematográfica
 
@@ -62,7 +66,7 @@ A tradução completa em inglês, salvamento automático, iluminação dinâmica
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.0) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.1) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

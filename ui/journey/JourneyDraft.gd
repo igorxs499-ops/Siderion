@@ -9,6 +9,8 @@ var surname: String
 var country_index: int = -1
 var gender_index: int = -1
 var submitted_identity: Dictionary[StringName, String] = {}
+var difficulty_id: StringName = SiderionDifficultyDefinition.DEFAULT_ID
+var submitted_difficulty_id: StringName
 
 var _disallowed: RegEx = RegEx.create_from_string("[^\\p{L}\\p{M} '’\\-‐‑]")
 var _letter: RegEx = RegEx.create_from_string("\\p{L}")
@@ -58,3 +60,16 @@ func submit() -> bool:
 
 func _valid_country() -> bool:
 	return country_index >= 0 and country_index < SiderionCountryCatalog.COUNTRIES.size()
+
+
+func select_difficulty(id: StringName) -> void:
+	if SiderionDifficultyDefinition.IDS.has(id) and difficulty_id != id:
+		difficulty_id = id
+		submitted_difficulty_id = &""
+
+
+func submit_difficulty() -> bool:
+	if not SiderionDifficultyDefinition.IDS.has(difficulty_id):
+		return false
+	submitted_difficulty_id = difficulty_id
+	return true

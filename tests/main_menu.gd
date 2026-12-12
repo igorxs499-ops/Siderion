@@ -135,7 +135,7 @@ func _run() -> void:
 		"Nova Jornada abre somente Identidade"):
 		return
 	await create_timer(0.35).timeout
-	if not await _exercise_identity(journey):
+	if not await _exercise_identity(journey) or not await _exercise_difficulty(journey):
 		return
 	_tap((journey.get_node("Safe/Back") as Button).get_global_rect().get_center())
 	await create_timer(0.50).timeout
@@ -171,7 +171,7 @@ func _run() -> void:
 	(menu.get_node("Sound") as AudioStreamPlayer).stop()
 	menu.queue_free()
 	await create_timer(0.11).timeout
-	print("Menu: abertura, gestos, Configurações, JOGAR, Créditos, Identidade e retorno passaram.")
+	print("Menu: abertura, gestos, Configurações, JOGAR, Créditos, Identidade, Dificuldade e retorno passaram.")
 	quit(0)
 
 
@@ -267,7 +267,67 @@ func _exercise_identity(journey: SiderionNewJourneyMenu) -> bool:
 	_tap(next.get_global_rect().get_center())
 	await process_frame
 	return _check(journey.visible and journey.draft.submitted_identity.get(&"country_code") == "ST"
-		and not journey.has_node("Difficulty"), "Próximo confirma o rascunho e permanece em Identidade")
+		and journey.get_node("Safe/DifficultyStep").visible, "Próximo confirma Identidade e abre Dificuldade")
+
+
+func _exercise_difficulty(journey: SiderionNewJourneyMenu) -> bool:
+	var step: SiderionDifficultyStep = journey.get_node("Safe/DifficultyStep")
+	var identity: SiderionIdentityStep = journey.get_node("Safe/IdentityStep")
+	var original: Dictionary[StringName, String] = journey.draft.submitted_identity.duplicate()
+	var title: Label = step.find_child("DifficultyTitle", true, false)
+	var description: Label = step.find_child("DifficultyDescription", true, false)
+	var image: TextureRect = step.find_child("Illustration", true, false)
+	var previous: TextureRect = step.find_child("PreviousIllustration", true, false)
+	var traits: ScrollContainer = step.find_child("Traits", true, false)
+	var back: Button = journey.get_node("Safe/Back")
+	var next: Button = journey.get_node("Safe/Next")
+	var sky: TextureRect = journey.get_node("LaunchHall")
+	await create_timer(0.28).timeout
+	if not _check(step.selected.id == &"astronaut" and not identity.visible and title.text == "Astronauta",
+		"Astronauta vem selecionado por padrão"):
+		return false
+	var ids: Array[StringName] = SiderionDifficultyDefinition.IDS
+	for id: StringName in ids:
+		var card: Button = step.find_child(String(id), true, false)
+		var before: Texture2D = image.texture
+		_tap(card.get_global_rect().get_center())
+		var count: int = 0
+		for option: StringName in ids:
+			count += int((step.find_child(String(option), true, false) as Button).button_pressed)
+		if not _check(step.selected.id == id and count == 1 and title.text == step.selected.title
+			and description.text == step.selected.description and image.texture.resource_path.ends_with(String(id) + ".webp")
+			and traits.get_child(0).get_child_count() == step.selected.traits.size()
+			and previous.texture == before, "troca exclusiva atualiza texto, características e arte"):
+			return false
+		await create_timer(0.30).timeout
+		if not _check(previous.texture == null and is_equal_approx(image.modulate.a, 1.0),
+			"transição termina e solta a camada anterior"):
+			return false
+	var scrollbar: VScrollBar = traits.get_v_scroll_bar()
+	if scrollbar.max_value > scrollbar.page:
+		var point: Vector2 = traits.get_global_rect().get_center()
+		_touch(3, point, true)
+		_drag(3, point - Vector2(0, 100))
+		_touch(3, point - Vector2(0, 100), false)
+		if not _check(traits.scroll_vertical > 0 and step.selected.id == &"beyond_limit",
+			"rolagem por toque revela as características restantes"):
+			return false
+	_tap(next.get_global_rect().get_center())
+	if not _check(step.visible and journey.draft.submitted_difficulty_id == &"beyond_limit"
+		and journey.draft.submitted_identity == original and not journey.has_node("Safe/AppearanceStep"),
+		"Próximo valida Dificuldade e mantém a segunda etapa"):
+		return false
+	_tap(back.get_global_rect().get_center())
+	if not _check(identity.visible and not step.visible and journey.get_node("LaunchHall") == sky,
+		"Voltar restaura Identidade e preserva o mesmo cenário"):
+		return false
+	_tap(next.get_global_rect().get_center())
+	if not _check(step.visible and journey.draft.submitted_identity == original
+		and step.selected.id == &"beyond_limit", "reabrir a etapa conserva identidade e dificuldade"):
+		return false
+	_key(KEY_ESCAPE)
+	await create_timer(0.28).timeout
+	return _check(identity.visible and not step.visible, "Escape também volta para Identidade")
 
 
 func _edit(field: LineEdit, value: String) -> void:
