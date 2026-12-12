@@ -464,6 +464,10 @@ func confirm() -> bool:
 	return successful
 
 
+func refresh_draft() -> void:
+	_refresh(false)
+
+
 func _refresh(animate: bool) -> void:
 	_country.text = draft.country_name() if draft.country_index >= 0 else "Selecione um país"
 	_gender.text = draft.gender() if draft.gender_index >= 0 else "Selecione o gênero"

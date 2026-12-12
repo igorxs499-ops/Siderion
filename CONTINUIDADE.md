@@ -14,6 +14,10 @@ A entrega `v0.4.1` implementa **Dificuldade**, a segunda etapa de **Nova Jornada
 - A introdução continua disponível no editor em `ui/intro/IntroCinematic.tscn`. O fluxo de Identidade abre diretamente pelo menu Jogar.
 - `world/empty_gameplay.tscn` guarda o fundo cinza com a câmera anterior. `world/training_ground.tscn` é a arena técnica dos testes de movimento e colisão, executável pelo editor.
 
+## Seleção de Aparência em desenvolvimento
+
+A branch `aparencia-base` contém a etapa de seleção dos modelos, a plataforma e os controles de rotação 2D. O fluxo abre Aparência quando os 16 sprites originais estiverem presentes. Para cada modelo, adicione os ângulos de `000.webp` até `315.webp`, em passos de 45°, em `art/appearance/male/` e `art/appearance/female/`. Cada quadro tem 272 × 720 pixels com transparência e termina na linha de apoio `y = 704` (limite inferior exclusivo). A exportação da etapa aguarda os recortes das pranchas originais.
+
 ## Entrega e verificação
 
 1. Leia o `README.md` e valide a etapa solicitada. Preserve sistemas aprovados e a independência de Lost Coast.

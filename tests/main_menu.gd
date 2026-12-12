@@ -313,9 +313,14 @@ func _exercise_difficulty(journey: SiderionNewJourneyMenu) -> bool:
 			"rolagem por toque revela as características restantes"):
 			return false
 	_tap(next.get_global_rect().get_center())
-	if not _check(step.visible and journey.draft.submitted_difficulty_id == &"beyond_limit"
-		and journey.draft.submitted_identity == original and not journey.has_node("Safe/AppearanceStep"),
-		"Próximo valida Dificuldade e mantém a segunda etapa"):
+	if not _check(journey.draft.submitted_difficulty_id == &"beyond_limit"
+		and journey.draft.submitted_identity == original, "Próximo valida Dificuldade e preserva Identidade"):
+		return false
+	if SiderionCharacterModelDefinition.has_all_frames():
+		if not await _exercise_appearance(journey, original):
+			return false
+	elif not _check(step.visible and not journey.has_node("Safe/AppearanceStep"),
+		"a etapa exige os sprites de ambos os modelos"):
 		return false
 	_tap(back.get_global_rect().get_center())
 	if not _check(identity.visible and not step.visible and journey.get_node("LaunchHall") == sky,
@@ -328,6 +333,76 @@ func _exercise_difficulty(journey: SiderionNewJourneyMenu) -> bool:
 	_key(KEY_ESCAPE)
 	await create_timer(0.28).timeout
 	return _check(identity.visible and not step.visible, "Escape também volta para Identidade")
+
+
+func _exercise_appearance(journey: SiderionNewJourneyMenu, identity: Dictionary[StringName, String]) -> bool:
+	var appearance: SiderionAppearanceStep = journey.get_node("Safe/AppearanceStep")
+	var preview: SiderionCharacterPreview = appearance.get_node("CharacterPreview")
+	var left: Button = preview.get_node("TurnLeft")
+	var right: Button = preview.get_node("TurnRight")
+	var body: TextureRect = preview.get_node("BaseSprite")
+	var next: Button = journey.get_node("Safe/Next")
+	var male: Button = appearance.get_node("male")
+	var female: Button = appearance.get_node("female")
+	var ready: Button = appearance.get_node("Ready")
+	await create_timer(0.24).timeout
+	var frame_rect: Rect2 = body.get_global_rect()
+	var fixed_next_color: Color = (next.get_theme_stylebox("disabled") as StyleBoxFlat).border_color
+	if not _check(appearance.visible and preview.model_id == &"female" and next.disabled and fixed_next_color.r > fixed_next_color.b,
+		"Aparência abre com o gênero de Identidade e Próximo amarelo desabilitado"):
+		return false
+	for model_id: StringName in [&"female", &"male"]:
+		_tap((female if model_id == &"female" else male).get_global_rect().get_center())
+		await create_timer(0.29).timeout
+		var lit_button: Button = female if model_id == &"female" else male
+		var unlit_button: Button = male if model_id == &"female" else female
+		var color: Color = SiderionAppearanceStep.PINK if model_id == &"female" else SiderionAppearanceStep.BLUE
+		if not _check((lit_button.get_theme_stylebox("normal") as StyleBoxFlat).border_color.is_equal_approx(color)
+			and (ready.get_theme_stylebox("normal") as StyleBoxFlat).border_color.is_equal_approx(color)
+			and journey.draft.submitted_identity[&"gender"] == ("Feminino" if model_id == &"female" else "Masculino")
+			and (unlit_button.get_theme_stylebox("normal") as StyleBoxFlat).shadow_color.a == 0.0,
+			"iluminação exclusiva do modelo e de Pronto"):
+			return false
+		var textures: Array[Texture2D] = []
+		for angle_index: int in range(8):
+			var current_image: Image = body.texture.get_image()
+			var area: Rect2i = current_image.get_used_rect()
+			if not _check(not textures.has(body.texture) and current_image.get_size() == Vector2i(272, 720)
+				and area.end.y == int(SiderionCharacterModelDefinition.FLOOR_Y) and body.get_global_rect() == frame_rect,
+				"oito quadros distintos com escala e base fixas"):
+				return false
+			textures.append(body.texture)
+			_tap(right.get_global_rect().get_center())
+		if not _check(preview.rotation_controller.direction == 0, "as setas completam a volta"):
+			return false
+		_tap(left.get_global_rect().get_center())
+		if not _check(preview.rotation_controller.direction == 7, "seta à esquerda atravessa de 0° para 315°"):
+			return false
+		_tap(right.get_global_rect().get_center())
+	var p: Vector2 = body.get_global_rect().get_center()
+	_touch(3, p, true)
+	_drag(3, p - Vector2(70, 0))
+	_touch(3, p - Vector2(70, 0), false)
+	if not _check(preview.rotation_controller.direction == 6, "arrasto gira no sentido negativo"):
+		return false
+	_tap(female.get_global_rect().get_center())
+	if not _check(preview.rotation_controller.direction == 6 and preview.model_id == &"female",
+		"trocar o modelo conserva o ângulo"):
+		return false
+	_touch(3, p, true)
+	_drag(3, p + Vector2(70, 0))
+	_touch(3, p + Vector2(70, 0), false)
+	if not _check(preview.rotation_controller.direction == 0, "arrasto também gira no sentido positivo"):
+		return false
+	_tap(ready.get_global_rect().get_center())
+	if not _check(journey.draft.confirmed_base_model == &"female" and journey.draft.submitted_identity == identity
+		and next.disabled and fixed_next_color == (next.get_theme_stylebox("disabled") as StyleBoxFlat).border_color,
+		"Pronto registra o modelo, preserva o rascunho e não abre Confirmação"):
+		return false
+	_tap((journey.get_node("Safe/Back") as Button).get_global_rect().get_center())
+	await create_timer(0.23).timeout
+	return _check(not appearance.visible and journey.get_node("Safe/DifficultyStep").visible,
+		"Voltar de Aparência retorna à Dificuldade")
 
 
 func _edit(field: LineEdit, value: String) -> void:

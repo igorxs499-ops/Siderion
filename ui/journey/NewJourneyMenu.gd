@@ -4,10 +4,15 @@ extends Control
 signal closed
 signal identity_confirmed(data: Dictionary[StringName, String])
 signal difficulty_confirmed(id: StringName)
+signal base_model_confirmed(id: StringName)
+
+enum Stage { IDENTITY, DIFFICULTY, APPEARANCE }
 
 const SELECT: AudioStream = preload("res://art/menu/select.wav")
 const COMPLETE: AudioStream = preload("res://art/menu/confirm.wav")
 const DIFFICULTY_PATH: String = "res://ui/journey/DifficultyStep.tscn"
+const APPEARANCE_PATH: String = "res://ui/journey/appearance/AppearanceStep.tscn"
+const APPEARANCE_YELLOW: Color = Color("#ffd43b")
 const STEPS: PackedStringArray = ["Identidade", "Dificuldade", "Seleção de Aparência", "Confirmação"]
 
 var draft: SiderionJourneyDraft = SiderionJourneyDraft.new()
@@ -15,7 +20,8 @@ var _closing: bool
 var _keyboard_height: float
 var _drift: float
 var _difficulty: SiderionDifficultyStep
-var _on_difficulty: bool = false
+var _appearance: SiderionAppearanceStep
+var _stage: Stage = Stage.IDENTITY
 var _step_fade: Tween
 var _finger: int = -1
 var _touched: Button
@@ -58,9 +64,9 @@ func _build_progress() -> void:
 		_progress.remove_child(previous)
 		previous.queue_free()
 	for index: int in range(STEPS.size()):
-		var active: bool = index == int(_on_difficulty)
-		var completed: bool = _on_difficulty and index == 0
-		var edge: Color = SiderionIdentityTheme.FAINT if _on_difficulty and index > 1 else SiderionIdentityTheme.GOLD
+		var active: bool = index == _stage
+		var completed: bool = index < _stage
+		var edge: Color = SiderionIdentityTheme.FAINT if _stage > Stage.IDENTITY and index > _stage else SiderionIdentityTheme.GOLD
 		var group: Control = Control.new()
 		group.size_flags_horizontal = SIZE_EXPAND_FILL
 		group.size_flags_stretch_ratio = 1.27 if index == 2 else 1.0
@@ -105,7 +111,7 @@ func _build_progress() -> void:
 		numeral.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		disc.add_child(numeral)
 		if index < STEPS.size() - 1:
-			var arrow_tint: Color = SiderionIdentityTheme.FAINT if _on_difficulty and index == 2 else SiderionIdentityTheme.GOLD
+			var arrow_tint: Color = SiderionIdentityTheme.FAINT if _stage == Stage.DIFFICULTY and index == 2 else SiderionIdentityTheme.GOLD
 			var arrow: Label = SiderionIdentityTheme.label("⟶", 21, SiderionIdentityTheme.BOOK, arrow_tint)
 			arrow.custom_minimum_size.x = 24.0
 			arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -114,8 +120,10 @@ func _build_progress() -> void:
 
 
 func _update_next(valid: bool) -> void:
-	if _on_difficulty:
+	if _stage == Stage.DIFFICULTY:
 		valid = SiderionDifficultyDefinition.IDS.has(draft.difficulty_id)
+	elif _stage == Stage.APPEARANCE:
+		valid = false
 	_next.disabled = not valid
 	_next_arrow.modulate.a = 1.0 if valid else 0.48
 
@@ -126,12 +134,13 @@ func _play_selection() -> void:
 
 
 func _confirm() -> void:
-	if _closing:
+	if _closing or _stage == Stage.APPEARANCE:
 		return
-	if _on_difficulty:
+	if _stage == Stage.DIFFICULTY:
 		if not _difficulty.confirm():
 			return
 		difficulty_confirmed.emit(draft.submitted_difficulty_id)
+		_open_appearance()
 	else:
 		if not _identity.confirm() or not _open_difficulty():
 			return
@@ -154,31 +163,79 @@ func _open_difficulty() -> bool:
 		_difficulty.anchor_right = 0.947
 		_difficulty.offset_top = 134.0
 		_difficulty.offset_bottom = -59.0
-	_show_step(true)
+	_show_step(Stage.DIFFICULTY)
 	return true
 
 
-func _show_step(difficulty_active: bool) -> void:
-	_on_difficulty = difficulty_active
-	_identity.visible = not difficulty_active
-	_difficulty.visible = difficulty_active
-	_build_progress()
-	_update_next(draft.complete())
+func _open_appearance() -> void:
+	if not SiderionCharacterModelDefinition.has_all_frames():
+		return
+	if _appearance == null:
+		var scene: PackedScene = load(APPEARANCE_PATH) as PackedScene
+		if scene == null or not scene.can_instantiate():
+			return
+		_appearance = scene.instantiate() as SiderionAppearanceStep
+		_appearance.draft = draft
+		_appearance.selection_changed.connect(_play_selection)
+		_appearance.model_confirmed.connect(_confirm_base_model)
+		_safe.add_child(_appearance)
+		_safe.move_child(_appearance, _next.get_index())
+		_appearance.anchor_left = 0.098
+		_appearance.anchor_right = 0.920
+		_appearance.offset_top = 137.0
+		_appearance.offset_bottom = -71.0
+	_show_step(Stage.APPEARANCE)
+
+
+func _confirm_base_model(id: StringName) -> void:
+	_sound.stream = COMPLETE
+	_sound.play()
+	base_model_confirmed.emit(id)
+
+
+func _show_step(stage: Stage) -> void:
+	_stage = stage
 	if _step_fade != null:
 		_step_fade.kill()
-	_identity.modulate.a = 1.0
-	_difficulty.modulate.a = 1.0
+	var panels: Array[Control] = [_identity, _difficulty, _appearance]
+	for index: int in range(panels.size()):
+		var panel: Control = panels[index]
+		if panel != null:
+			panel.visible = index == _stage
+			panel.modulate.a = 1.0
+	if _stage == Stage.IDENTITY:
+		_identity.refresh_draft()
+	elif _stage == Stage.APPEARANCE:
+		_appearance.sync_from_draft()
+	_build_progress()
+	_style_next()
+	_update_next(draft.complete())
 	if not bool(_settings.read(&"reduce_motion")):
-		var content: Control = _difficulty if difficulty_active else _identity
 		_step_fade = create_tween().set_trans(Tween.TRANS_SINE)
-		_step_fade.tween_property(content, "modulate:a", 1.0, 0.20).from(0.0)
+		_step_fade.tween_property(panels[_stage], "modulate:a", 1.0, 0.20).from(0.0)
+
+
+func _style_next() -> void:
+	var appearance: bool = _stage == Stage.APPEARANCE
+	_next.anchor_left = 0.691 if appearance else 0.623
+	_next.anchor_right = 0.900 if appearance else 0.880
+	_next.offset_top = -120.0 if appearance else -115.0
+	_next.offset_bottom = -79.0 if appearance else -66.0
+	_next_arrow.self_modulate = APPEARANCE_YELLOW if appearance else Color.WHITE
+	if appearance:
+		_next.add_theme_stylebox_override("disabled", SiderionIdentityTheme.box(
+			Color("#211c0dd3"), Color(APPEARANCE_YELLOW, 0.55), 13, 10))
+		_next.add_theme_color_override("font_disabled_color", Color(APPEARANCE_YELLOW, 0.65))
+	else:
+		_next.remove_theme_stylebox_override("disabled")
+		_next.remove_theme_color_override("font_disabled_color")
 
 
 func request_back() -> void:
 	if _closing:
 		return
-	if _on_difficulty:
-		_show_step(false)
+	if _stage != Stage.IDENTITY:
+		_show_step(Stage.DIFFICULTY if _stage == Stage.APPEARANCE else Stage.IDENTITY)
 		_play_selection()
 		return
 	if _identity.dismiss_input():

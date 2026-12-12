@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/journey/appearance/AppearanceStep.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/journey/appearance/CharacterPreview.tscn" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(0.026, 0.029, 0.036, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.74, 0.58, 0.37, 0.91)
+corner_radius_top_left = 19
+corner_radius_top_right = 19
+corner_radius_bottom_left = 19
+corner_radius_bottom_right = 19
+
+[node name="AppearanceStep" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Panel" type="Panel" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="CharacterPreview" parent="." instance=ExtResource("2")]
+anchor_left = 0.30
+anchor_right = 0.70
+anchor_top = 0.027
+anchor_bottom = 0.985

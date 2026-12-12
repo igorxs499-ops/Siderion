@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="45" viewBox="0 0 48 45">
+<defs><linearGradient id="fade"><stop stop-color="#e6bf98"/><stop offset="1" stop-color="#e6bf98" stop-opacity=".25"/></linearGradient></defs>
+<path d="M43 4C12 8 1 19 16 28c4 3 11 7 18 9" fill="none" stroke="url(#fade)" stroke-width="3" stroke-linecap="round"/>
+<path d="m30 29 9 10-13 3 3-5z" fill="#e6bf98"/>
+</svg>
