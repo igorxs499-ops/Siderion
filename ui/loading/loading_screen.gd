@@ -16,6 +16,7 @@ const FACTS: PackedStringArray = [
 @export_file("*.tscn") var target_scene: String
 @export var context_resources: PackedStringArray = PackedStringArray()
 @export var auto_start: bool = true
+@export var load_on_main_thread: bool = false
 
 var real_progress: float = 0.0
 var _elapsed: float = 0.0
@@ -29,6 +30,8 @@ var _running: bool = false
 var _leaving: bool = false
 var _chimed: bool = false
 var _orbit_elapsed: float = 0.0
+var _load_not_before: float = 0.0
+var _retry_touch: int = -1
 var _ready_scene: PackedScene
 
 @onready var _backdrop: ColorRect = $Canvas/Viewport/BlackBackdrop
@@ -48,6 +51,7 @@ var _ready_scene: PackedScene
 
 func _ready() -> void:
 	_retry_button.pressed.connect(_retry)
+	_retry_button.gui_input.connect(_retry_gui_input)
 	_start_intro()
 	if auto_start:
 		begin(target_scene, context_resources)
@@ -68,6 +72,7 @@ func begin(scene_path: String, warm_resources: PackedStringArray = PackedStringA
 	_fact.modulate.a = 0.0
 	real_progress = 0.0
 	_orbit_elapsed = 0.0
+	_load_not_before = _elapsed + ORBIT_START_DELAY
 	_bar.fraction = 0.0
 	_percent.text = "0%"
 	_status.text = "Inicializando sistemas…"
@@ -81,7 +86,7 @@ func begin(scene_path: String, warm_resources: PackedStringArray = PackedStringA
 		_progress_by_path[path] = 0.0
 		if not ResourceLoader.exists(path, hint):
 			_failed_paths.append(path)
-		elif ResourceLoader.load_threaded_request(path, hint) == OK:
+		elif load_on_main_thread or ResourceLoader.load_threaded_request(path, hint) == OK:
 			_pending.append(path)
 		else:
 			_failed_paths.append(path)
@@ -110,13 +115,26 @@ func _process(delta: float) -> void:
 		_chimed = true
 		_reveal_sound.play()
 	if _running:
-		_poll_resources()
+		if load_on_main_thread:
+			_load_next_resource()
+		else:
+			_poll_resources()
 	if (_running or _ready_scene != null) and _failed_paths.is_empty() and not _leaving:
 		_update_orbit(delta)
 	if (_running or _ready_scene != null) and _failed_paths.is_empty() and not _leaving and _elapsed >= 4.5:
 		var index: int = int((_elapsed - 4.5) / 7.0) % FACTS.size()
 		_fact.text = FACTS[index]
 		_fact.modulate.a = move_toward(_fact.modulate.a, 1.0, delta * 1.5)
+
+
+func _load_next_resource() -> void:
+	# Draw the opening before loading the small startup scene on the main thread.
+	if _elapsed < _load_not_before:
+		return
+	var path: String = _pending.pop_front()
+	var hint: String = "PackedScene" if path == _scene_path else ""
+	_store_asset(path, ResourceLoader.load(path, hint))
+	_update_load_status()
 
 
 func _poll_resources() -> void:
@@ -130,18 +148,25 @@ func _poll_resources() -> void:
 					_progress_by_path[path] = clampf(float(report[0]), 0.0, 0.99)
 				remaining.append(path)
 			ResourceLoader.THREAD_LOAD_LOADED:
-				var asset: Resource = ResourceLoader.load_threaded_get(path)
-				if asset == null:
-					_failed_paths.append(path)
-				else:
-					_assets[path] = asset
-					_progress_by_path[path] = 1.0
+				_store_asset(path, ResourceLoader.load_threaded_get(path))
 			_:
 				if state == ResourceLoader.THREAD_LOAD_FAILED:
 					ResourceLoader.load_threaded_get(path)
 				_failed_paths.append(path)
 
 	_pending = remaining
+	_update_load_status()
+
+
+func _store_asset(path: String, asset: Resource) -> void:
+	if asset == null:
+		_failed_paths.append(path)
+		return
+	_assets[path] = asset
+	_progress_by_path[path] = 1.0
+
+
+func _update_load_status() -> void:
 	var total: float = 0.0
 	for path: String in _progress_by_path:
 		total += _progress_by_path[path]
@@ -189,6 +214,19 @@ func _show_failure() -> void:
 
 func _retry() -> void:
 	begin(_scene_path, _context_paths)
+
+
+func _retry_gui_input(event: InputEvent) -> void:
+	if not event is InputEventScreenTouch or _retry_button.disabled:
+		return
+	if event.pressed and _retry_touch < 0:
+		_retry_touch = event.index
+		_retry_button.accept_event()
+	elif not event.pressed and event.index == _retry_touch:
+		_retry_touch = -1
+		_retry_button.accept_event()
+		if not event.canceled and Rect2(Vector2.ZERO, _retry_button.size).has_point(event.position):
+			_retry()
 
 
 func _open_destination(scene: PackedScene) -> void:

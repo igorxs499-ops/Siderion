@@ -16,6 +16,10 @@ func _run() -> void:
 	current_scene = opening
 	if not _check(not opening.has_node("Canvas/Viewport/Courier"), "abertura sem a camada da nave"):
 		return
+	if not _check(opening.load_on_main_thread and opening.real_progress == 0.0
+		and ResourceLoader.load_threaded_get_status(opening.target_scene) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE,
+		"a abertura inicia sem esperar uma tarefa do carregador em segundo plano"):
+		return
 	if not _check(await _wait_for_scene(&"MainMenu"), "abertura chega ao menu"):
 		return
 	await create_timer(0.75).timeout

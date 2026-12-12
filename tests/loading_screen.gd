@@ -12,6 +12,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var screen: SiderionLoadingScreen = SCREEN.instantiate() as SiderionLoadingScreen
 	screen.auto_start = false
+	screen.load_on_main_thread = false
 	root.add_child(screen)
 	current_scene = screen
 	screen.begin("res://absent/loading_test.tscn")

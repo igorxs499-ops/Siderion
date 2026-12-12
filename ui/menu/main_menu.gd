@@ -1,9 +1,9 @@
 class_name SiderionMainMenu
 extends Control
 
-const SETTINGS_MENU: PackedScene = preload("res://ui/settings/SettingsMenu.tscn")
-const CREDITS_MENU: PackedScene = preload("res://ui/credits/CreditsMenu.tscn")
-const PLAY_MENU: PackedScene = preload("res://ui/play/PlayMenu.tscn")
+const SETTINGS_PATH: String = "res://ui/settings/SettingsMenu.tscn"
+const CREDITS_PATH: String = "res://ui/credits/CreditsMenu.tscn"
+const PLAY_PATH: String = "res://ui/play/PlayMenu.tscn"
 const SELECT: AudioStream = preload("res://art/menu/select.wav")
 const CONFIRM: AudioStream = preload("res://art/menu/confirm.wav")
 const BACK: AudioStream = preload("res://art/menu/back.wav")
@@ -254,8 +254,10 @@ func _accept_panel() -> void:
 
 
 func _open_credits() -> void:
+	_credits_display = _instantiate_submenu(CREDITS_PATH) as SiderionCreditsMenu
+	if _credits_display == null:
+		return
 	_car.active = false
-	_credits_display = CREDITS_MENU.instantiate() as SiderionCreditsMenu
 	add_child(_credits_display)
 	_credits_display.closed.connect(_close_credits)
 	_play(PANEL)
@@ -288,8 +290,10 @@ func _close_credits() -> void:
 
 
 func _open_play_menu() -> void:
+	_play_display = _instantiate_submenu(PLAY_PATH) as SiderionPlayMenu
+	if _play_display == null:
+		return
 	_car.active = false
-	_play_display = PLAY_MENU.instantiate() as SiderionPlayMenu
 	add_child(_play_display)
 	_play_display.closed.connect(_close_play_menu)
 	_play_display.new_journey_requested.connect(_open_journey_intro)
@@ -382,8 +386,10 @@ func _close_play_menu() -> void:
 func _open_settings() -> void:
 	if is_instance_valid(_settings_display):
 		return
+	_settings_display = _instantiate_submenu(SETTINGS_PATH) as SiderionSettingsMenu
+	if _settings_display == null:
+		return
 	_car.active = false
-	_settings_display = SETTINGS_MENU.instantiate() as SiderionSettingsMenu
 	add_child(_settings_display)
 	_settings_display.closed.connect(_close_settings)
 	_play(PANEL)
@@ -400,6 +406,14 @@ func _hide_menu_under_settings() -> void:
 	if is_instance_valid(_settings_display) and not _settings_display.is_queued_for_deletion():
 		_background.hide()
 		_safe.hide()
+
+
+func _instantiate_submenu(path: String) -> Node:
+	var scene: PackedScene = load(path) as PackedScene
+	if scene == null or not scene.can_instantiate():
+		push_error("Não foi possível abrir o submenu " + path)
+		return null
+	return scene.instantiate()
 
 
 func _close_settings() -> void:

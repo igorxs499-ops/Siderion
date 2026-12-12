@@ -4,7 +4,7 @@ O repositório canônico é [igorxs499-ops/Siderion](https://github.com/igorxs49
 
 ## Estado atual
 
-A entrega `v0.4.4` introduz o painel de Cabelo na Seleção de Aparência. Leia o estado do catálogo abaixo. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.4)
+A entrega `v0.4.5` corrige o caminho de inicialização do APK. A abertura prepara o menu no fluxo principal e os submenus são carregados quando acessados. O painel de Cabelo da v0.4.4 está descrito abaixo. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.5)
 
 - Projeto Godot completo na raiz (`project.godot`). Use Godot 4.7, GDScript tipado, Compatibility, Android horizontal, 2D e modo offline.
 - A abertura orbital em `ui/loading/LoadingScreen.tscn` leva ao menu principal. A entrada **JOGAR** abre `ui/play/PlayMenu.tscn` e **VOLTAR** preserva a seleção do carrossel. Configurações usa `ui/settings/SettingsMenu.tscn`.

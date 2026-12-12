@@ -23,6 +23,7 @@ shader_parameter/orbit_time = 0.0
 [node name="LoadingScreen" type="Node"]
 script = ExtResource("1")
 target_scene = "res://ui/menu/MainMenu.tscn"
+load_on_main_thread = true
 
 [node name="Canvas" type="CanvasLayer" parent="."]
 layer = 100
