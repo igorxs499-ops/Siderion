@@ -34,6 +34,8 @@ A cena `ui/intro/IntroCinematic.tscn` apresenta seis planos em cerca de 60 segun
 
 O fim da cena emite `finished` para a futura interface da jornada. Quando aberta por **Nova Jornada**, a introdução retorna à tela Jogar. A cena também pode ser executada diretamente no editor. As artes e a trilha produzidas para a introdução estão em `art/intro/`, com recursos reaproveitados das telas de carregamento, menu e créditos.
 
+Para incluir uma narração gravada, importe a faixa sincronizada com os 60 segundos e atribua o recurso ao campo **Narration** da raiz de `IntroCinematic.tscn`. A faixa usa o volume de Diálogos e acompanha a pausa e a retomada da música. A leitura dos textos na tela está disponível nesta versão.
+
 ## Créditos
 
 A cena `ui/credits/CreditsMenu.tscn` apresenta cinco atribuições provisórias, editáveis em **Entries** no Inspetor. A lista avança lentamente e pode ser movida com o dedo, a roda do mouse ou as setas. O toque sobre os créditos pausa a rolagem automática. **Voltar** preserva a seleção do carrossel.

@@ -17,6 +17,8 @@ const LINES: PackedStringArray = [
 ]
 const NO_FINGER: int = -1
 
+@export var narration: AudioStream
+
 var elapsed: float = 0.0
 var shot: int = 0
 var paused: bool = false
@@ -43,6 +45,7 @@ var _glow: float = 1.0
 @onready var _pause: Button = $Interface/Safe/Buttons/Pause
 @onready var _skip: Button = $Interface/Safe/Buttons/Skip
 @onready var _score: AudioStreamPlayer = $Score
+@onready var _voice: AudioStreamPlayer = $Narration
 
 
 func _ready() -> void:
@@ -54,6 +57,9 @@ func _ready() -> void:
 	_apply_preferences(&"")
 	_apply_frame()
 	_score.play()
+	if narration != null:
+		_voice.stream = narration
+		_voice.play()
 
 
 func _process(delta: float) -> void:
@@ -203,18 +209,24 @@ func _notification(what: int) -> void:
 		_pressed_button = null
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		_suspended = true
-		_score.stream_paused = true
+		_sync_audio_pause()
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		_suspended = false
-		_score.stream_paused = paused
+		_sync_audio_pause()
 
 
 func toggle_pause() -> void:
 	if _ending:
 		return
 	paused = not paused
-	_score.stream_paused = paused or _suspended
+	_sync_audio_pause()
 	_pause.text = "RETOMAR" if paused else "PAUSAR"
+
+
+func _sync_audio_pause() -> void:
+	var silence: bool = paused or _suspended
+	_score.stream_paused = silence
+	_voice.stream_paused = silence
 
 
 func request_skip() -> void:
@@ -224,6 +236,7 @@ func request_skip() -> void:
 	var transition: Tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
 	transition.tween_property($Interface/Curtain, "modulate:a", 1.0, 0.36)
 	transition.tween_property(_score, "volume_db", -48.0, 0.36)
+	transition.tween_property(_voice, "volume_db", -48.0, 0.36)
 	await transition.finished
 	_finish()
 
@@ -231,6 +244,7 @@ func request_skip() -> void:
 func _finish() -> void:
 	_ending = true
 	_score.stop()
+	_voice.stop()
 	if not finished.get_connections().is_empty():
 		finished.emit()
 	elif get_tree().current_scene == self:

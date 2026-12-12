@@ -153,8 +153,11 @@ func _run() -> void:
 	if not _check(intro.elapsed > before_suspend and not intro.paused, "perda de foco não impede a retomada"):
 		return
 	var pause: Button = intro.get_node("Interface/Safe/Buttons/Pause")
+	var score: AudioStreamPlayer = intro.get_node("Score")
+	var narration: AudioStreamPlayer = intro.get_node("Narration")
 	_tap(pause.get_global_rect().get_center())
-	if not _check(intro.paused, "toque em PAUSAR interrompe a introdução"):
+	if not _check(intro.paused and score.stream_paused and score.bus == &"Music"
+		and narration.bus == &"Dialogue", "introdução pausa a trilha e mantém o barramento de Diálogos"):
 		return
 	intro.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	intro.notification(Node.NOTIFICATION_APPLICATION_RESUMED)

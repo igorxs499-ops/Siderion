@@ -4,7 +4,7 @@ O repositório canônico é [igorxs499-ops/Siderion](https://github.com/igorxs49
 
 ## Estado atual
 
-A entrega `v0.3.8` exibe a introdução 2D na primeira abertura e corrige a retomada quando o aplicativo volta ao primeiro plano. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.8)
+A entrega `v0.3.8` exibe a introdução 2D na primeira abertura, corrige a retomada ao voltar ao aplicativo e traz uma trilha mais baixa. O canal de Diálogos da introdução está preparado para uma faixa de narração humana. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.8)
 
 - Projeto Godot completo na raiz (`project.godot`). Use Godot 4.7, GDScript tipado, Compatibility, Android horizontal, 2D e modo offline.
 - A abertura orbital em `ui/loading/LoadingScreen.tscn` leva ao menu principal. A entrada **JOGAR** abre `ui/play/PlayMenu.tscn` e **VOLTAR** preserva a seleção do carrossel. Configurações usa `ui/settings/SettingsMenu.tscn`.

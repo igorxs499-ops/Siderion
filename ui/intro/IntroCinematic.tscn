@@ -245,3 +245,6 @@ color = Color(0, 0, 0, 1)
 [node name="Score" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("Score")
 bus = &"Music"
+
+[node name="Narration" type="AudioStreamPlayer" parent="."]
+bus = &"Dialogue"
