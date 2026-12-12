@@ -1,0 +1,19 @@
+# Continuidade de SIDÉRION
+
+O repositório canônico é [igorxs499-ops/Siderion](https://github.com/igorxs499-ops/Siderion). Use a branch `main` como ponto de partida em outro chat. Verifique o commit remoto e o estado dos arquivos antes de trabalhar.
+
+## Estado atual
+
+Entrega `v0.3.3`: tela Jogar e fundo do menu principal em pixel art. [APK e capturas](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.3).
+
+- Projeto Godot completo na raiz (`project.godot`). Use Godot 4.7, GDScript tipado, Compatibility, Android horizontal, 2D e modo offline.
+- A abertura orbital em `ui/loading/LoadingScreen.tscn` leva ao menu principal. A entrada **JOGAR** abre `ui/play/PlayMenu.tscn` e **VOLTAR** preserva a seleção do carrossel. Configurações usa `ui/settings/SettingsMenu.tscn`.
+- Os cartões de Jogar emitem `new_journey_requested`, `load_journey_requested` e `campaign_selection_requested`. As interfaces de destino aguardam instruções do proprietário. Continuar segue indisponível enquanto não existir salvamento de partidas.
+- `world/empty_gameplay.tscn` guarda o fundo cinza com a câmera anterior. `earth/space_center.tscn` e `world/training_ground.tscn` podem ser executadas separadamente no editor.
+
+## Entrega e verificação
+
+1. Leia o `README.md` e valide a etapa solicitada. Preserve sistemas aprovados e a independência de Lost Coast.
+2. Abra ou importe `project.godot` com Godot 4.7. Os comandos de teste e o processo de exportação Android estão no README. O APK é uma compilação de teste assinada. Mantenha chaves e credenciais fora do repositório.
+3. Depois de validar cada mudança autorizada, publique o projeto Godot completo no GitHub, atualize a `main` por avanço normal do histórico e registre aqui o estado da entrega. Se o histórico divergir, integre as mudanças existentes sem sobrescrevê-las.
+4. Ao trocar de chat, compartilhe este repositório e a última versão verificada. Aguarde a próxima instrução do proprietário antes de avançar para outras etapas.

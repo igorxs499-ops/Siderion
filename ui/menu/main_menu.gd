@@ -2,12 +2,14 @@ class_name SiderionMainMenu
 extends Control
 
 const SETTINGS_MENU: PackedScene = preload("res://ui/settings/SettingsMenu.tscn")
-const GAMEPLAY: PackedScene = preload("res://world/empty_gameplay.tscn")
+const PLAY_MENU: PackedScene = preload("res://ui/play/PlayMenu.tscn")
 const SELECT: AudioStream = preload("res://art/menu/select.wav")
 const CONFIRM: AudioStream = preload("res://art/menu/confirm.wav")
 const BACK: AudioStream = preload("res://art/menu/back.wav")
 const PANEL: AudioStream = preload("res://art/menu/panel.wav")
 
+var _play_display: SiderionPlayMenu
+var _play_fade: Tween
 var _settings_display: SiderionSettingsMenu
 var _settings_fade: Tween
 var _time: float = 0.0
@@ -62,7 +64,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if is_instance_valid(_settings_display):
+	if is_instance_valid(_settings_display) or is_instance_valid(_play_display):
 		return
 	if bool(_preferences.read(&"reduce_motion")) or not bool(_preferences.read(&"background_motion")):
 		delta = 0.0
@@ -82,7 +84,7 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not _launching and not is_instance_valid(_settings_display) and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+	if not _launching and not is_instance_valid(_settings_display) and not is_instance_valid(_play_display) and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
 		_go_back()
 		get_viewport().set_input_as_handled()
 
@@ -161,13 +163,13 @@ func _selection_changed(index: int) -> void:
 
 
 func _activate_option(index: int) -> void:
-	if _launching or not _panel_name.is_empty():
+	if _launching or not _panel_name.is_empty() or is_instance_valid(_play_display) or is_instance_valid(_settings_display):
 		return
 	match index:
 		0: # Não existe um salvamento válido nesta etapa do projeto.
 			_hint.show()
 		1:
-			_open_gameplay()
+			_open_play_menu()
 		2:
 			_open_settings()
 		3:
@@ -178,7 +180,9 @@ func _activate_option(index: int) -> void:
 
 
 func _go_back() -> void:
-	if is_instance_valid(_settings_display):
+	if is_instance_valid(_play_display):
+		_play_display.request_back()
+	elif is_instance_valid(_settings_display):
 		_settings_display.request_back()
 	elif not _panel_name.is_empty():
 		_close_panel()
@@ -247,15 +251,41 @@ func _accept_panel() -> void:
 			_quit_game()
 
 
-func _open_gameplay() -> void:
-	_launching = true
+func _open_play_menu() -> void:
+	_car.active = false
+	_play_display = PLAY_MENU.instantiate() as SiderionPlayMenu
+	add_child(_play_display)
+	_play_display.closed.connect(_close_play_menu)
 	_play(CONFIRM)
-	var fade: Tween = create_tween().set_parallel(true)
-	fade.tween_property(_music, "volume_db", -42.0, 0.30)
-	fade.tween_property(self, "modulate:a", 0.0, 0.30)
-	await fade.finished
-	_music.stop()
-	get_tree().change_scene_to_packed(GAMEPLAY)
+	if bool(_preferences.read(&"reduce_motion")):
+		_hide_menu_under_play()
+	else:
+		_play_fade = create_tween().set_trans(Tween.TRANS_SINE)
+		_play_fade.tween_property(_play_display, "modulate:a", 1.0, 0.27).from(0.0)
+		_play_fade.tween_callback(_hide_menu_under_play)
+
+
+func _hide_menu_under_play() -> void:
+	_background.hide()
+	_courier.hide()
+	_safe.hide()
+
+
+func _close_play_menu() -> void:
+	if _play_fade != null:
+		_play_fade.kill()
+	_background.show()
+	_courier.show()
+	_safe.show()
+	_play(BACK)
+	if not bool(_preferences.read(&"reduce_motion")):
+		var fade: Tween = create_tween().set_trans(Tween.TRANS_SINE)
+		fade.tween_property(_play_display, "modulate:a", 0.0, 0.24)
+		await fade.finished
+	_play_display.queue_free()
+	_play_display = null
+	_car.active = true
+
 
 func _open_settings() -> void:
 	if is_instance_valid(_settings_display):

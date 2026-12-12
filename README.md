@@ -1,10 +1,10 @@
 # SIDÉRION — Etapa 02
 
-A abertura leva ao menu principal. **Jogar** abre uma tela cinza vazia que mantém a configuração de câmera do Centro Espacial. O projeto usa Godot 4.7, GDScript tipado, renderizador Compatibility e arte 2D em três quartos. O alvo Android é horizontal e funciona offline.
+A abertura leva ao menu principal. **Jogar** abre a tela oficial com três opções de expedição. O projeto usa Godot 4.7, GDScript tipado, renderizador Compatibility e arte 2D em três quartos. O alvo Android é horizontal e funciona offline.
 
 ## Executar
 
-1. Abra `project.godot` no Godot 4.7 (verificado com 4.7.2) e pressione **F5**. No menu, escolha **Jogar** para abrir a tela cinza.
+1. Abra `project.godot` no Godot 4.7 (verificado com 4.7.2) e pressione **F5**. No menu, escolha **Jogar** para abrir Nova Jornada, Carregar Jornada e Selecionar Campanha.
 2. Para revisar o cenário anterior separadamente, abra `earth/space_center.tscn` e pressione **F6**. Use **WASD** ou **setas** nessa cena. No Android, use o joystick inferior esquerdo. No computador, o joystick também responde ao mouse.
 3. Contorne o balcão e siga para o corredor central, que conecta o controle de missões, o laboratório, o centro de treinamento, os alojamentos e o refeitório.
 4. Siga as marcas no chão para atravessar a porta sul da recepção. No campus, siga as vias para o estacionamento, o jardim, o portão de segurança, o hangar e a plataforma de lançamento. As entradas dos edifícios funcionam ao caminhar sobre o limiar.
@@ -25,7 +25,11 @@ Navegue com um deslize vertical, a roda do mouse ou as setas do teclado. Um toqu
 
 **Configurações** abre a cena independente com cinco categorias. O contorno dourado segue a categoria ativa e a nave desaparece no trecho da órbita atrás da Terra. O menu principal inclui créditos e confirmação de saída.
 
-A arte orbital e o sprite da nave são imagens 2D feitas para o projeto. A trilha e os efeitos de navegação foram sintetizados. A licença da fonte Liberation Serif acompanha os arquivos em `art/menu/`.
+O fundo do menu principal é pixel art 2D e mantém o carrossel e a tipografia vetoriais. O sprite da nave é uma camada independente. A trilha e os efeitos de navegação foram sintetizados. A licença da fonte Liberation Serif acompanha os arquivos em `art/menu/`.
+
+## Tela Jogar
+
+A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos e um cenário 2D em pixel art. Navegue com deslize, setas ou roda do mouse. Toque em um cartão para emitir o sinal correspondente. As três telas de destino aguardam etapas próprias. **Voltar** retorna ao mesmo ponto do carrossel principal.
 
 ## Configurações
 
@@ -41,7 +45,7 @@ A tradução completa em inglês, salvamento automático, iluminação dinâmica
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.2) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.3.3) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 
@@ -59,6 +63,10 @@ Para exportar localmente, instale os templates da mesma versão do Godot, o JDK 
 | `tests/` | Integração da arena e rotas jogáveis do Centro Espacial |
 
 Cada área tem seu próprio piso, camada de profundidade, limites de câmera, portais e pontos de chegada. As três plantas são autorais e os objetos compartilham texturas. Durante a troca, a área anterior sai da árvore e o jogador e a interface são mantidos.
+
+## Retomar em outro chat
+
+Abra o [repositório SIDÉRION](https://github.com/igorxs499-ops/Siderion) no GitHub conectado e use a branch `main`. Ela contém o projeto Godot completo na raiz. Leia [CONTINUIDADE.md](CONTINUIDADE.md) para ver o ponto atual, os caminhos principais e as verificações antes de continuar.
 
 ## Testes automatizados
 

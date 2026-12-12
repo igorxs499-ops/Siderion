@@ -10,6 +10,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	root.size = Vector2i(960, 540)
 	var opening: SiderionLoadingScreen = BOOT.instantiate()
 	root.add_child(opening)
 	current_scene = opening
@@ -74,18 +75,47 @@ func _run() -> void:
 	_key(KEY_DOWN)
 	await create_timer(0.36).timeout
 	_tap(center)
-	if not _check(await _wait_for_scene(&"EmptyGameplay"), "JOGAR abre diretamente o fundo cinza"):
+	await create_timer(0.40).timeout
+	var play_menu: SiderionPlayMenu = menu.get_node_or_null("PlayMenu") as SiderionPlayMenu
+	if not _check(is_instance_valid(play_menu) and play_menu.selected == 0,
+		"JOGAR abre a tela oficial e destaca Nova Jornada"):
 		return
+	var routes: Array[StringName] = []
+	play_menu.new_journey_requested.connect(func() -> void: routes.append(&"nova"))
+	play_menu.load_journey_requested.connect(func() -> void: routes.append(&"carregar"))
+	play_menu.campaign_selection_requested.connect(func() -> void: routes.append(&"campanha"))
+	var cards: VBoxContainer = play_menu.get_node("Safe/Panel/Cards")
+	var direction: Vector2 = (cards.get_child(1) as Button).get_global_rect().get_center()
+	_touch(2, direction, true)
+	_drag(2, direction - Vector2(0, 44))
 	await process_frame
-	var camera: StageFollowCamera = current_scene.get_node("Camera") as StageFollowCamera
-	var background: ColorRect = current_scene.get_node("Backdrop/Background") as ColorRect
-	if not _check(not is_instance_valid(menu) and current_scene.get_child_count() == 2
-		and background.color == Color(0.30, 0.30, 0.30) and camera.is_current()
-		and camera.zoom.is_equal_approx(Vector2(1.25, 1.25)) and camera.position_smoothing_enabled
-		and camera.position_smoothing_speed == 7.0 and camera.world_bounds == Rect2i(0, 0, 1920, 1152),
-		"fundo vazio com zoom, suavização e limites da câmera anterior"):
+	_drag(2, direction - Vector2(0, 116))
+	_touch(2, direction - Vector2(0, 116), false)
+	await create_timer(0.36).timeout
+	if not _check(play_menu.selected >= 1 and routes.is_empty(), "deslize seleciona sem ativação"):
 		return
-	print("Menu: abertura, gestos, preferências, submenus e transição direta ao fundo cinza passaram.")
+	for i: int in range(cards.get_child_count()):
+		_tap((cards.get_child(i) as Button).get_global_rect().get_center())
+	if not _check(routes == [&"nova", &"carregar", &"campanha"] and current_scene == menu,
+		"toque emite os três sinais para as próximas etapas sem trocar a cena"):
+		return
+	_key(KEY_UP)
+	if not _check(play_menu.selected == 1, "seta navega na tela JOGAR"):
+		return
+	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	if not _check(play_menu.selected == 2, "roda navega na tela JOGAR"):
+		return
+	var back: Button = play_menu.get_node("Safe/Back")
+	_tap(back.get_global_rect().get_center())
+	await create_timer(0.38).timeout
+	if not _check(not is_instance_valid(play_menu) and current_scene == menu
+		and carousel.selected == 1, "VOLTAR preserva a seleção anterior"):
+		return
+	(menu.get_node("Music") as AudioStreamPlayer).stop()
+	(menu.get_node("Sound") as AudioStreamPlayer).stop()
+	menu.queue_free()
+	await create_timer(0.11).timeout
+	print("Menu: abertura, gestos, Configurações, JOGAR, sinais futuros e retorno passaram.")
 	quit(0)
 
 
