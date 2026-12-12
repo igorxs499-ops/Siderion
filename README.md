@@ -36,7 +36,13 @@ A busca offline inclui 249 países e territórios da ISO 3166-1 com nomes em por
 
 ## Nova Jornada — Dificuldade
 
-Escolha **Explorador**, **Astronauta**, **Veterano** ou **Além do Limite**. Astronauta é a escolha padrão. A ilustração e as características planejadas mudam ao selecionar um nível. **Próximo** registra o identificador no rascunho atual e permanece nesta etapa. **Voltar** retorna a Identidade com os campos preenchidos. Seleção de Aparência e Confirmação continuam indisponíveis no indicador. As descrições apresentam o desafio planejado para cada modo.
+Escolha **Explorador**, **Astronauta**, **Veterano** ou **Além do Limite**. Astronauta é a escolha padrão. A ilustração e as características planejadas mudam ao selecionar um nível. **Próximo** registra o identificador no rascunho atual e abre Seleção de Aparência. **Voltar** retorna a Identidade com os campos preenchidos. As descrições apresentam o desafio planejado para cada modo.
+
+## Nova Jornada — Seleção de Aparência
+
+Use as setas ou arraste horizontalmente sobre o personagem para percorrer os oito ângulos 2D. O gênero de Identidade define o modelo inicial. Trocar de modelo preserva o ângulo e atualiza o rascunho. **Pronto** confirma o modelo base. A etapa de Confirmação segue indisponível.
+
+As poses são recortes com transparência das pranchas fornecidas para SIDÉRION. A plataforma e o sistema de rotação são independentes de cada quadro. Os sprites foram normalizados em telas de 272 × 720 pixels, com a linha de apoio dos pés no limite inferior exclusivo y = 704.
 
 ## Introdução cinematográfica
 
@@ -66,7 +72,7 @@ A tradução completa em inglês, salvamento automático, iluminação dinâmica
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.1) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.2) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 

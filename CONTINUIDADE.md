@@ -4,19 +4,19 @@ O repositório canônico é [igorxs499-ops/Siderion](https://github.com/igorxs49
 
 ## Estado atual
 
-A entrega `v0.4.1` implementa **Dificuldade**, a segunda etapa de **Nova Jornada**. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.1)
+A entrega `v0.4.2` integra os modelos base à primeira parte de **Seleção de Aparência**. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.2)
 
 - Projeto Godot completo na raiz (`project.godot`). Use Godot 4.7, GDScript tipado, Compatibility, Android horizontal, 2D e modo offline.
 - A abertura orbital em `ui/loading/LoadingScreen.tscn` leva ao menu principal. A entrada **JOGAR** abre `ui/play/PlayMenu.tscn` e **VOLTAR** preserva a seleção do carrossel. Configurações usa `ui/settings/SettingsMenu.tscn`.
 - **CRÉDITOS** abre `ui/credits/CreditsMenu.tscn`. Os cinco itens provisórios são editáveis na própria cena. As animações ambientais usam recursos de `art/credits/` e respeitam a redução de movimento configurada pelo jogador.
 - O carrossel tem **JOGAR**, **CONFIGURAÇÕES** e **CRÉDITOS**. Em Jogar, **Nova Jornada** abre `ui/journey/NewJourneyMenu.tscn`. Os destinos de Carregar Jornada e Selecionar Campanha aguardam suas etapas.
-- **Identidade** usa `IdentityStep.tscn` e guarda o rascunho em `JourneyDraft.gd`. Após a validação, `NewJourneyMenu` abre `DifficultyStep.tscn`. Dificuldade emite `difficulty_confirmed` com o identificador validado. A futura etapa de aparência ainda aguarda autorização.
+- **Identidade** usa `IdentityStep.tscn` e guarda o rascunho em `JourneyDraft.gd`. Após a validação, `NewJourneyMenu` abre `DifficultyStep.tscn`. Dificuldade emite `difficulty_confirmed` com o identificador validado e abre a seleção do modelo base.
 - A introdução continua disponível no editor em `ui/intro/IntroCinematic.tscn`. O fluxo de Identidade abre diretamente pelo menu Jogar.
 - `world/empty_gameplay.tscn` guarda o fundo cinza com a câmera anterior. `world/training_ground.tscn` é a arena técnica dos testes de movimento e colisão, executável pelo editor.
 
-## Seleção de Aparência em desenvolvimento
+## Seleção de Aparência
 
-A branch `aparencia-base` contém a etapa de seleção dos modelos, a plataforma e os controles de rotação 2D. O fluxo abre Aparência quando os 16 sprites originais estiverem presentes. Para cada modelo, adicione os ângulos de `000.webp` até `315.webp`, em passos de 45°, em `art/appearance/male/` e `art/appearance/female/`. Cada quadro tem 272 × 720 pixels com transparência e termina na linha de apoio `y = 704` (limite inferior exclusivo). A exportação da etapa aguarda os recortes das pranchas originais.
+`ui/journey/appearance/` contém a seleção dos modelos base e os controles de rotação 2D. Os 16 sprites ficam em `art/appearance/male/` e `art/appearance/female/`, com ângulos de `000.webp` até `315.webp` em passos de 45°. Cada quadro tem 272 × 720 pixels com transparência e termina na linha de apoio `y = 704` (limite inferior exclusivo). O sinal `base_model_confirmed` entrega o identificador do modelo para a futura seção Anatomia.
 
 ## Entrega e verificação
 

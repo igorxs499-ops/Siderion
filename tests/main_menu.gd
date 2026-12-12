@@ -316,11 +316,9 @@ func _exercise_difficulty(journey: SiderionNewJourneyMenu) -> bool:
 	if not _check(journey.draft.submitted_difficulty_id == &"beyond_limit"
 		and journey.draft.submitted_identity == original, "Próximo valida Dificuldade e preserva Identidade"):
 		return false
-	if SiderionCharacterModelDefinition.has_all_frames():
-		if not await _exercise_appearance(journey, original):
-			return false
-	elif not _check(step.visible and not journey.has_node("Safe/AppearanceStep"),
-		"a etapa exige os sprites de ambos os modelos"):
+	if not _check(SiderionCharacterModelDefinition.has_all_frames(), "os dois modelos incluem todos os ângulos"):
+		return false
+	if not await _exercise_appearance(journey, original):
 		return false
 	_tap(back.get_global_rect().get_center())
 	if not _check(identity.visible and not step.visible and journey.get_node("LaunchHall") == sky,
