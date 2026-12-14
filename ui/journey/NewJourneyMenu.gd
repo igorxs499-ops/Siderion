@@ -2,11 +2,15 @@ class_name SiderionNewJourneyMenu
 extends Control
 
 signal closed
+signal launch(profile: Dictionary)
+
+var campaign := "O Legado"
+var _summary: Control
 signal identity_confirmed(data: Dictionary[StringName, String])
 signal difficulty_confirmed(id: StringName)
 signal base_model_confirmed(id: StringName)
 
-enum Stage { IDENTITY, DIFFICULTY, APPEARANCE }
+enum Stage { IDENTITY, DIFFICULTY, APPEARANCE, SUMMARY }
 
 const SELECT: AudioStream = preload("res://art/menu/select.wav")
 const COMPLETE: AudioStream = preload("res://art/menu/confirm.wav")
@@ -84,7 +88,7 @@ func _build_progress() -> void:
 			Color("#302014e0") if active else Color("#05060859"),
 			edge if active or completed else Color("#796b5526"), 17, 2))
 
-		var title: Label = SiderionIdentityTheme.label(STEPS[index] + ("  ✓" if completed else ""), 15,
+		var title: Label = SiderionIdentityTheme.label(STEPS[index] + ("  ✓" if completed else ""), 13 if index == 2 and completed else 15,
 			SiderionIdentityTheme.BOLD if active else SiderionIdentityTheme.ITALIC, SiderionIdentityTheme.IVORY)
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -123,7 +127,7 @@ func _update_next(valid: bool) -> void:
 	if _stage == Stage.DIFFICULTY:
 		valid = SiderionDifficultyDefinition.IDS.has(draft.difficulty_id)
 	elif _stage == Stage.APPEARANCE:
-		valid = false
+		valid = draft.ready_for_launch()
 	_next.disabled = not valid
 	_next_arrow.modulate.a = 1.0 if valid else 0.48
 
@@ -134,7 +138,27 @@ func _play_selection() -> void:
 
 
 func _confirm() -> void:
-	if _closing or _stage == Stage.APPEARANCE:
+	if _closing:
+		return
+	if _stage == Stage.SUMMARY:
+		if draft.ready_for_launch():
+			launch.emit(draft.flight_profile())
+		return
+	if _stage == Stage.APPEARANCE:
+		if not draft.ready_for_launch():
+			return
+		if _summary:
+			_safe.remove_child(_summary)
+			_summary.queue_free()
+		_summary = FlightPortrait.confirmation(draft.flight_profile(),campaign)
+		_safe.add_child(_summary)
+		_summary.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_summary.anchor_left = 0.095
+		_summary.anchor_right = 0.92
+		_summary.offset_top = 132
+		_summary.offset_bottom = -84
+		_show_step(Stage.SUMMARY)
+		_play_selection()
 		return
 	if _stage == Stage.DIFFICULTY:
 		if not _difficulty.confirm():
@@ -199,7 +223,7 @@ func _show_step(stage: Stage) -> void:
 	_stage = stage
 	if _step_fade != null:
 		_step_fade.kill()
-	var panels: Array[Control] = [_identity, _difficulty, _appearance]
+	var panels: Array[Control] = [_identity, _difficulty, _appearance, _summary]
 	for index: int in range(panels.size()):
 		var panel: Control = panels[index]
 		if panel != null:
@@ -225,6 +249,11 @@ func _style_next() -> void:
 	_next.offset_top = -61.0 if hair_open else (-120.0 if appearance else -115.0)
 	_next.offset_bottom = -24.0 if hair_open else (-79.0 if appearance else -66.0)
 	_next_arrow.self_modulate = APPEARANCE_YELLOW if appearance else Color.WHITE
+	_next.text = "PRÓXIMO"
+	if _stage == Stage.SUMMARY:
+		_next.text = "CONFIRMAR"
+		_next.offset_top = -71
+		_next.offset_bottom = -19
 	if appearance:
 		_next.add_theme_stylebox_override("disabled", SiderionIdentityTheme.box(
 			Color("#211c0dd3"), Color(APPEARANCE_YELLOW, 0.55), 13, 10))
@@ -240,7 +269,7 @@ func request_back() -> void:
 	if _stage == Stage.APPEARANCE and _appearance.dismiss_hair_keyboard():
 		return
 	if _stage != Stage.IDENTITY:
-		_show_step(Stage.DIFFICULTY if _stage == Stage.APPEARANCE else Stage.IDENTITY)
+		_show_step((_stage - 1) as Stage)
 		_play_selection()
 		return
 	if _identity.dismiss_input():
@@ -250,6 +279,8 @@ func request_back() -> void:
 
 
 func _process(delta: float) -> void:
+	if _stage == Stage.APPEARANCE:
+		_update_next(true)
 	if not bool(_settings.read(&"reduce_motion")) and bool(_settings.read(&"background_motion")):
 		_drift += delta
 		_material.set_shader_parameter("drift", _drift)

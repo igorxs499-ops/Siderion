@@ -169,6 +169,11 @@ func _run() -> void:
 	await create_timer(0.45).timeout
 	for i: int in range(1, cards.get_child_count()):
 		_tap((cards.get_child(i) as Button).get_global_rect().get_center())
+		await process_frame
+		if not _check(menu._library.visible, "abre painel da campanha ou salvamento"):
+			return
+		_key(KEY_ESCAPE)
+		await process_frame
 	if not _check(routes == [&"nova", &"nova", &"carregar", &"campanha"] and current_scene == menu,
 		"toque emite os três sinais para as próximas etapas sem trocar a cena"):
 		return
@@ -434,7 +439,7 @@ func _exercise_appearance(journey: SiderionNewJourneyMenu, identity: Dictionary[
 	await create_timer(0.24).timeout
 	if not _check(appearance.visible and appearance.hair_is_open()
 		and journey.draft.hair_choice(&"male")[&"hex"] == "#F3ECD5"
-		and journey.draft.hair_choice(&"male")[&"confirmed"] and next.disabled,
+		and journey.draft.hair_choice(&"male")[&"confirmed"] and not next.disabled,
 		"a aparência é restaurada ao retornar da Dificuldade"):
 		return false
 	_tap(female.get_global_rect().get_center())

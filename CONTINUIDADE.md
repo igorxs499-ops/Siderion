@@ -4,12 +4,12 @@ O repositório canônico é [igorxs499-ops/Siderion](https://github.com/igorxs49
 
 ## Estado atual
 
-A entrega `v0.4.6` usa os oito ângulos de Buzz Cut enviados pelo proprietário. A abertura prepara o menu no fluxo principal e os submenus são carregados quando acessados. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.6)
+A entrega `v0.5.0` integra a confirmação do perfil à campanha curta O Legado e ao modo Horizonte livre. Retome por [PROJECT_STATE.md](PROJECT_STATE.md), [TEST_REPORT.md](TEST_REPORT.md) e [KNOWN_ISSUES.md](KNOWN_ISSUES.md). A abertura prepara o menu no fluxo principal e os submenus são carregados quando acessados. [APK de teste](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.5.0)
 
 - Projeto Godot completo na raiz (`project.godot`). Use Godot 4.7, GDScript tipado, Compatibility, Android horizontal, 2D e modo offline.
 - A abertura orbital em `ui/loading/LoadingScreen.tscn` leva ao menu principal. A entrada **JOGAR** abre `ui/play/PlayMenu.tscn` e **VOLTAR** preserva a seleção do carrossel. Configurações usa `ui/settings/SettingsMenu.tscn`.
 - **CRÉDITOS** abre `ui/credits/CreditsMenu.tscn`. Os cinco itens provisórios são editáveis na própria cena. As animações ambientais usam recursos de `art/credits/` e respeitam a redução de movimento configurada pelo jogador.
-- O carrossel tem **JOGAR**, **CONFIGURAÇÕES** e **CRÉDITOS**. Em Jogar, **Nova Jornada** abre `ui/intro/IntroCinematic.tscn`, que leva a `ui/journey/NewJourneyMenu.tscn` ao terminar ou ser pulada. Os destinos de Carregar Jornada e Selecionar Campanha aguardam suas etapas.
+- O carrossel tem **JOGAR**, **CONFIGURAÇÕES** e **CRÉDITOS**. Em Jogar, **Nova Jornada** abre `ui/intro/IntroCinematic.tscn`, que leva a `ui/journey/NewJourneyMenu.tscn` ao terminar ou ser pulada. Carregar Jornada acessa os slots locais. Selecionar Campanha permite definir o modo da próxima jornada.
 - **Identidade** usa `IdentityStep.tscn` e guarda o rascunho em `JourneyDraft.gd`. Após a validação, `NewJourneyMenu` abre `DifficultyStep.tscn`. Dificuldade emite `difficulty_confirmed` com o identificador validado e abre a seleção do modelo base.
 - `world/empty_gameplay.tscn` guarda o fundo cinza com a câmera anterior. `world/training_ground.tscn` é a arena técnica dos testes de movimento e colisão, executável pelo editor.
 

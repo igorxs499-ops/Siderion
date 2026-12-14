@@ -66,7 +66,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_music.stop()
 	_sound.stop()
-	get_tree().quit_on_go_back = _saved_back_behavior
+	if not _launching:
+		get_tree().quit_on_go_back = _saved_back_behavior
 
 
 func _process(delta: float) -> void:
@@ -178,6 +179,9 @@ func _activate_option(index: int) -> void:
 
 
 func _go_back() -> void:
+	if is_instance_valid(_library) and _library.visible:
+		_hide_library()
+		return
 	if is_instance_valid(_intro):
 		_intro.request_skip()
 	elif is_instance_valid(_journey):
@@ -297,6 +301,8 @@ func _open_play_menu() -> void:
 	add_child(_play_display)
 	_play_display.closed.connect(_close_play_menu)
 	_play_display.new_journey_requested.connect(_open_journey_intro)
+	_play_display.load_journey_requested.connect(_show_library.bind(false))
+	_play_display.campaign_selection_requested.connect(_show_library.bind(true))
 	_play(CONFIRM)
 	if bool(_preferences.read(&"reduce_motion")):
 		_hide_menu_under_play()
@@ -347,6 +353,8 @@ func _open_journey() -> void:
 		return
 	_journey = scene.instantiate() as SiderionNewJourneyMenu
 	_journey.draft = _journey_draft
+	_journey.campaign = _campaign
+	_journey.launch.connect(_start_flight)
 	_journey.closed.connect(_close_journey)
 	_play_display.hide()
 	_play_display.set_process_input(false)
@@ -440,7 +448,7 @@ func _quit_game() -> void:
 	await fade.finished
 	_music.stop()
 	_sound.stop()
-	await get_tree().process_frame
+	await get_tree().create_timer(0.12).timeout
 	_preferences.flush()
 	get_tree().quit()
 
@@ -448,3 +456,69 @@ func _quit_game() -> void:
 func _play(stream: AudioStream) -> void:
 	_sound.stream = stream
 	_sound.play()
+
+
+var _library: FlightUI
+var _campaign := "O Legado"
+
+func _show_library(campaigns: bool) -> void:
+	if not is_instance_valid(_library):
+		_library = FlightUI.new()
+		add_child(_library)
+	_play_display.set_process_input(false)
+	_play_display.set_process_unhandled_key_input(false)
+	if campaigns:
+		_library.page("Selecionar campanha",_hide_library)
+		_library.line("A escolha vale para a próxima jornada. Suas partidas salvas continuam disponíveis.")
+		_library.option("O Legado   ·   História",_choose.bind("O Legado"),_campaign == "O Legado")
+		_library.line("Da seleção na Terra ao comando de uma expedição interestelar.")
+		_library.option("Horizonte livre   ·   Exploração",_choose.bind("Horizonte livre"),_campaign == "Horizonte livre")
+		_library.line("Comece na nave, em órbita terrestre, com acesso ao mapa galáctico.")
+	else:
+		_library.page("Carregar jornada",_hide_library)
+		var slots := ExpeditionArchive.slots()
+		if slots.is_empty():
+			_library.line("Nenhuma jornada salva neste dispositivo. Selecione Nova Jornada para começar.")
+		for id: int in slots:
+			var data := ExpeditionArchive.recover(id)
+			if data.is_empty():
+				_library.line("Jornada %d indisponível. Arquivo preservado." % id)
+				continue
+			_library.option("%s    ·    %s    /    %s\n%s     •     %d min" % [data.profile.name,data.mode,data.log.get(data.world,"Terra"),data.stamp,int(data.time / 60.0)],_resume.bind(id))
+
+func _hide_library() -> void:
+	_library.hide()
+	_play_display.set_process_input(true)
+	_play_display.set_process_unhandled_key_input(true)
+
+func _choose(mode: String) -> void:
+	_campaign = mode
+	_hide_library()
+
+func _resume(slot: int) -> void:
+	var data := ExpeditionArchive.recover(slot)
+	if not data.is_empty():
+		_enter_flight(data)
+
+func _start_flight(profile: Dictionary) -> void:
+	var script := load("res://expedition/mission.gd") as GDScript
+	if script == null or not script.can_instantiate():
+		return
+	var state: Dictionary = script.call("begin",profile,_campaign)
+	if ExpeditionArchive.save(state):
+		_enter_flight(state)
+	else:
+		(_journey.get_node("Safe/Next") as Button).text = "Erro ao salvar"
+
+func _enter_flight(state: Dictionary) -> void:
+	if _launching:
+		return
+	var scene := load("res://expedition/Expedition.tscn") as PackedScene
+	if not scene:
+		return
+	_launching = true
+	var flight := scene.instantiate()
+	flight.set("data",state)
+	get_tree().root.add_child(flight)
+	get_tree().current_scene = flight
+	queue_free()

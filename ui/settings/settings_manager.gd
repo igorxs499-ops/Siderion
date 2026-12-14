@@ -12,7 +12,7 @@ const AUDIO: Dictionary[StringName, StringName] = {
 	&"ambience": &"Ambience", &"interface": &"Interface", &"dialogue": &"Dialogue",
 }
 const DEFAULTS: Dictionary[StringName, Variant] = {
-	&"fps": 60, &"fullscreen": false, &"haptics": true,
+	&"autosave": true, &"flight_light": true, &"fps": 60, &"fullscreen": false, &"haptics": true,
 	&"preset": 2, &"render_scale": 100, &"particles": 65, &"atmosphere": true,
 	&"glow": true, &"background_motion": true, &"fps_counter": false,
 	&"volume": 85, &"music": 90, &"sfx": 100, &"ambience": 90, &"interface": 85,

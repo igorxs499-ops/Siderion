@@ -134,3 +134,14 @@ func confirm_hair(model_id: StringName) -> bool:
 		return false
 	_model_hair[model_id][&"confirmed"] = true
 	return true
+
+
+func ready_for_launch() -> bool:
+	return complete() and confirmed_base_model == base_model_id() and bool(hair_choice(base_model_id()).confirmed) and submitted_difficulty_id == difficulty_id
+
+
+func flight_profile() -> Dictionary:
+	return {"name":clean_name(given_name) + " " + clean_name(surname), "gender":gender(),
+		"identity":submitted_identity.duplicate(), "country":country_name(),"model":base_model_id(),
+		"hair":hair_choice(base_model_id()), "level":SiderionDifficultyDefinition.IDS.find(difficulty_id),
+		"difficulty":SiderionDifficultyDefinition.catalog()[SiderionDifficultyDefinition.IDS.find(difficulty_id)].title}

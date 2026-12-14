@@ -239,6 +239,7 @@ func _build_document(columns: HBoxContainer) -> void:
 	photo.size_flags_vertical = SIZE_SHRINK_BEGIN
 	photo.add_theme_stylebox_override("panel", SiderionIdentityTheme.box(Color("#10141a"), Color("#be966ecd"), 8, 1))
 	details.add_child(photo)
+	_portrait = photo
 	photo.add_child(SiderionIdentityTheme.image(PORTRAIT, Vector2(127, 156)))
 
 	var entries: VBoxContainer = VBoxContainer.new()
@@ -464,11 +465,21 @@ func confirm() -> bool:
 	return successful
 
 
+var _portrait: PanelContainer
+
 func refresh_draft() -> void:
 	_refresh(false)
 
 
 func _refresh(animate: bool) -> void:
+	if _portrait and _portrait.get_child_count():
+		var original := _portrait.get_child(0) as Control
+		var complete := draft.confirmed_base_model == draft.base_model_id() and bool(draft.hair_choice(draft.base_model_id()).confirmed)
+		original.visible = not complete
+		if _portrait.get_child_count() > 1:
+			_portrait.get_child(1).queue_free()
+		if complete:
+			_portrait.add_child(FlightPortrait.create(draft.flight_profile()))
 	_country.text = draft.country_name() if draft.country_index >= 0 else "Selecione um país"
 	_gender.text = draft.gender() if draft.gender_index >= 0 else "Selecione o gênero"
 	for index: int in range(_names.size()):

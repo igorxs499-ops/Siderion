@@ -1,5 +1,7 @@
 # SIDÉRION
 
+[Baixar APK de teste v0.5.0](https://raw.githubusercontent.com/igorxs499-ops/Siderion/92aadf6f10fc4d3ec9b7463c12564710978075bb/Siderion-v0.5.0.apk) · [Como jogar](GAME_DESIGN_DOCUMENT.md) · [Limitações](KNOWN_ISSUES.md) · [Testes](TEST_REPORT.md)
+
 A abertura leva ao menu principal. **Jogar** abre a tela oficial com três opções de expedição. O projeto usa Godot 4.7, GDScript tipado, renderizador Compatibility e arte 2D em três quartos. O alvo Android é horizontal e funciona offline.
 
 ## Executar
@@ -10,7 +12,7 @@ Execute `world/empty_gameplay.tscn` com **F6** para inspecionar o fundo cinza e 
 
 ## Abertura cinematográfica
 
-A cena `ui/loading/LoadingScreen.tscn` carrega o menu principal em segundo plano. A barra orbital percorre de 0% a 100% em cerca de oito segundos. Ela nunca avança além do progresso informado pelo Godot. A tela termina com o fade quando a órbita e o carregamento estiverem concluídos.
+A cena `ui/loading/LoadingScreen.tscn` prepara o menu no fluxo principal para evitar bloqueios na abertura. A barra orbital percorre de 0% a 100% em cerca de oito segundos. Ela nunca avança além do progresso informado pelo Godot. A tela termina com o fade quando a órbita e o carregamento estiverem concluídos.
 
 Para reutilizar a tela, configure **Target Scene** e **Context Resources** no Inspetor ou instancie a cena com **Auto Start** desativado e chame `begin(caminho_da_cena, recursos_de_contexto)` depois de adicioná-la à árvore. Use apenas as dependências necessárias para a área de chegada. Em caso de falha, a tela permanece aberta e permite tentar novamente.
 
@@ -26,7 +28,7 @@ O fundo do menu principal é pixel art 2D e mantém o carrossel e a tipografia v
 
 ## Tela Jogar
 
-A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos sobre um cenário 2D em pixel art com um astronauta diante das montanhas ao amanhecer. Navegue com deslize, setas ou roda do mouse. **Nova Jornada** toca a introdução e segue para Identidade quando ela termina ou é pulada. **Carregar Jornada** e **Selecionar Campanha** emitem sinais para suas etapas futuras. **Voltar** retorna ao mesmo ponto do carrossel principal.
+A cena `ui/play/PlayMenu.tscn` utiliza cartões interativos sobre um cenário 2D em pixel art com um astronauta diante das montanhas ao amanhecer. Navegue com deslize, setas ou roda do mouse. **Nova Jornada** toca a introdução e segue para Identidade quando ela termina ou é pulada. **Carregar Jornada** recupera um espaço salvo. **Selecionar Campanha** define O Legado ou Horizonte livre para a próxima jornada. **Voltar** retorna ao mesmo ponto do carrossel principal.
 
 ## Nova Jornada — Identidade
 
@@ -40,11 +42,11 @@ Escolha **Explorador**, **Astronauta**, **Veterano** ou **Além do Limite**. Ast
 
 ## Nova Jornada — Seleção de Aparência
 
-Use as setas ou arraste horizontalmente sobre o personagem para percorrer os oito ângulos 2D. O gênero de Identidade define o modelo inicial. Trocar de modelo preserva o ângulo e atualiza o rascunho. **Pronto** confirma o modelo base e abre o painel de Cabelo. A etapa de Confirmação segue indisponível.
+Use as setas ou arraste horizontalmente sobre o personagem para percorrer os oito ângulos 2D. O gênero de Identidade define o modelo inicial. Trocar de modelo preserva o ângulo e atualiza o rascunho. **Pronto** confirma o modelo base e abre o painel de Cabelo. Confirme também o cabelo para liberar a etapa de Confirmação.
 
 As poses são recortes com transparência das pranchas fornecidas para SIDÉRION. Os sprites usam quadros de 272 × 720 pixels, com a linha de apoio dos pés no limite inferior exclusivo y = 704. Cada modelo usa uma única textura com suas oito poses no APK, carregada ao entrar em Aparência. Arrastos rápidos apresentam as poses intermediárias em quadros sucessivos.
 
-O painel de Cabelo contém os 50 itens de cada catálogo fornecido, em uma grade com toque e rolagem. O cabelo original dos dois modelos aceita edição de cor. Entre as opções ilustradas, **Buzz Cut** e **Careca**, no catálogo masculino, têm oito vistas próprias. Os outros itens aparecem indisponíveis. A cor pode ser escolhida por tonalidade, saturação e luminosidade ou digitada em RGB e hexadecimal. O **Pronto** do painel confirma a escolha temporária por modelo em `JourneyDraft`. **Próximo** fica desabilitado.
+O painel de Cabelo contém os 50 itens de cada catálogo fornecido, em uma grade com toque e rolagem. O cabelo original dos dois modelos aceita edição de cor. Entre as opções ilustradas, **Buzz Cut** e **Careca**, no catálogo masculino, têm oito vistas próprias. Os outros itens aparecem indisponíveis. A cor pode ser escolhida por tonalidade, saturação e luminosidade ou digitada em RGB e hexadecimal. O **Pronto** do painel confirma a escolha temporária por modelo em `JourneyDraft`. **Próximo** abre a ficha final. **Confirmar** grava um novo slot e inicia a expedição.
 
 ## Introdução cinematográfica
 
@@ -70,11 +72,11 @@ As preferências são aplicadas durante o ajuste e gravadas automaticamente em `
 - **Controles:** tamanho, opacidade, sensibilidade, zona morta, joystick fixo ou dinâmico, deslocamentos, lado e força háptica. A prévia usa o joystick existente. A movimentação continua em oito direções.
 - **Acessibilidade:** textos, espaçamento dos controles, contraste, redução de movimentos e brilhos, e indicações textuais na tela de configurações.
 
-A tradução completa em inglês, salvamento automático, iluminação dinâmica, sombras configuráveis, reflexos e as opções gerais de legendas aparecem como indisponíveis até que seus sistemas estejam prontos.
+A tradução completa em inglês, sombras configuráveis, reflexos e as opções gerais de legendas aparecem como indisponíveis até que seus sistemas estejam prontos.
 
 ## Android
 
-Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.4.6) para aparelhos ARM com Android 7.0 ou superior.
+Baixe o APK de teste na [pré-release mais recente](https://github.com/igorxs499-ops/Siderion/releases/tag/v0.5.0) para aparelhos ARM com Android 7.0 ou superior.
 
 Para exportar localmente, instale os templates da mesma versão do Godot, o JDK e o Android SDK com Platform Tools e Build Tools 36.0.0. Configure os caminhos em **Editor → Editor Settings → Export → Android**. Crie a pasta `build/` e use **Project → Export → Android → Export With Debug**. A chave de depuração fica fora do repositório.
 
@@ -93,12 +95,16 @@ Abra o [repositório SIDÉRION](https://github.com/igorxs499-ops/Siderion) no Gi
 
 ## Testes automatizados
 
+Use um perfil de dados de teste separado do seu perfil pessoal.
+
 ```sh
 godot --headless --editor --path . --import
 godot --headless --path . --script res://tests/stage_01.gd --fixed-fps 60
 godot --headless --path . --script res://tests/loading_screen.gd --max-fps 120
 godot --headless --path . --script res://tests/main_menu.gd
 godot --headless --path . --script res://tests/settings_menu.gd
+godot --headless --path . --script res://tests/mission.gd
+godot --headless --path . --script res://tests/expedition.gd --fixed-fps 60
 ```
 
 Desempenho e conforto do toque devem ser validados em aparelho físico.
